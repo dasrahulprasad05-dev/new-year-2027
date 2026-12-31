@@ -137,17 +137,17 @@ function ConstellationField({ wishes = [] }) {
 export default function WishConstellationScene({ wishes = [], launchTrigger = null }) {
   return (
     <Canvas
-      dpr={[1, 2]}
-      camera={{ position: [0, 0.5, 16], fov: 50 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
+      dpr={[1, 1.75]}
+      camera={{ position: [0, 0.5, 16], fov: 50, near: 0.5, far: 260 }}
+      gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping }}
     >
       <color attach="background" args={['#03030A']} />
-      <StarField starCount={3800} spiralCount={4000} rotationSpeed={0.012} />
+      <StarField starCount={3400} spiralCount={3800} rotationSpeed={0.012} />
       <ConstellationField wishes={wishes} />
       <LaunchingComet trigger={launchTrigger} />
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={0.35} intensity={0.85} />
-        <Vignette offset={0.28} darkness={0.62} />
+      <EffectComposer multisampling={0}>
+        <Bloom mipmapBlur luminanceThreshold={0.6} intensity={0.58} />
+        <Vignette offset={0.28} darkness={0.56} />
       </EffectComposer>
     </Canvas>
   );

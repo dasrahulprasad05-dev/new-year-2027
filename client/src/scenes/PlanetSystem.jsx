@@ -19,7 +19,7 @@ function SolStar() {
     const delta = Math.min(rawDelta, 0.05);
     if (matRef.current) matRef.current.uniforms.uTime.value += delta;
     if (coronaRef.current) {
-      const s = 12.2 + Math.sin(state.clock.elapsedTime * 1.4) * 0.65;
+      const s = 14.5 + Math.sin(state.clock.elapsedTime * 1.1) * 0.45;
       coronaRef.current.scale.set(s, s, 1);
       coronaRef.current.lookAt(state.camera.position);
     }
@@ -28,13 +28,12 @@ function SolStar() {
   return (
     <group>
       <mesh>
-        <sphereGeometry args={[2.75, 64, 64]} />
+        <sphereGeometry args={[3.25, 64, 64]} />
         <shaderMaterial
           ref={matRef}
           vertexShader={sunVertexShader}
           fragmentShader={sunFragmentShader}
           uniforms={uniforms}
-          toneMapped={false}
         />
       </mesh>
       <mesh ref={coronaRef}>
@@ -42,13 +41,13 @@ function SolStar() {
         <meshBasicMaterial
           map={coronaTex}
           transparent
-          opacity={0.85}
+          opacity={0.78}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
         />
       </mesh>
-      <pointLight intensity={115} distance={140} decay={1.15} color="#FFE4B5" />
-      <pointLight intensity={38} distance={90} decay={1.2} color="#C4B5FD" position={[0, 12, -18]} />
+      <pointLight intensity={135} distance={150} decay={1.1} color="#FFE4B5" />
+      <pointLight intensity={42} distance={95} decay={1.15} color="#C4B5FD" position={[0, 14, -18]} />
     </group>
   );
 }
@@ -63,9 +62,9 @@ function AsteroidBelt({ count = 1100 }) {
     const c3 = new THREE.Color('#A78BFA');
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const r = 15.6 + (Math.random() - 0.5) * 1.9;
+      const r = 16.0 + (Math.random() - 0.5) * 1.4;
       pos[i * 3] = Math.cos(a) * r;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 0.95;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 0.7;
       pos[i * 3 + 2] = Math.sin(a) * r;
       const c = i % 5 === 0 ? c1 : i % 3 === 0 ? c3 : c2;
       col[i * 3] = c.r;
@@ -86,10 +85,10 @@ function AsteroidBelt({ count = 1100 }) {
         <bufferAttribute attach="attributes-color" args={[colors, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        size={0.14}
+        size={0.18}
         vertexColors
         transparent
-        opacity={0.72}
+        opacity={0.65}
         depthWrite={false}
         sizeAttenuation
       />

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
@@ -6,27 +6,59 @@ import * as THREE from 'three';
 import StarField from './StarField';
 import PlanetSystem from './PlanetSystem';
 import { PLANET_BY_ID } from '../data/planets';
+import { getSoftGlowTexture } from './proceduralTextures';
 
-const OVERVIEW_POS = new THREE.Vector3(0, 22, 46);
+const OVERVIEW_POS = new THREE.Vector3(0, 15.5, 34);
 const OVERVIEW_TARGET = new THREE.Vector3(0, 0, 0);
 
-function SpaceCamera({ selectedId, planetPositionsRef, controlsRef }) {
+function NebulaBackdrop() {
+  const violetGlow = useMemo(
+    () => getSoftGlowTexture('rgba(139,92,246,0.42)', 'rgba(59,130,246,0.12)'),
+    []
+  );
+  const cyanGlow = useMemo(
+    () => getSoftGlowTexture('rgba(34,211,238,0.28)', 'rgba(139,92,246,0.08)'),
+    []
+  );
+  const goldGlow = useMemo(
+    () => getSoftGlowTexture('rgba(245,199,107,0.26)', 'rgba(244,114,182,0.08)'),
+    []
+  );
+
+  return (
+    <group>
+      <mesh position={[-28, 12, -52]}>
+        <planeGeometry args={[68, 68]} />
+        <meshBasicMaterial map={violetGlow} transparent opacity={0.55} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </mesh>
+      <mesh position={[32, -8, -56]}>
+        <planeGeometry args={[62, 62]} />
+        <meshBasicMaterial map={cyanGlow} transparent opacity={0.48} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </mesh>
+      <mesh position={[4, 16, -64]}>
+        <planeGeometry args={[58, 58]} />
+        <meshBasicMaterial map={goldGlow} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </mesh>
+    </group>
+  );
+}
+
+function SpaceCamera({ selectedId, planetPositionsRef, controlsRef, transitioningRef }) {
   const { camera } = useThree();
   const desiredPos = useRef(OVERVIEW_POS.clone());
   const desiredTarget = useRef(OVERVIEW_TARGET.clone());
-  const transitioning = useRef(false);
   const lastSelected = useRef(null);
 
   useEffect(() => {
     if (selectedId === lastSelected.current) return;
     lastSelected.current = selectedId;
-    transitioning.current = true;
+    transitioningRef.current = true;
 
     if (!selectedId) {
       desiredPos.current.copy(OVERVIEW_POS);
       desiredTarget.current.copy(OVERVIEW_TARGET);
     }
-  }, [selectedId]);
+  }, [selectedId, transitioningRef]);
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -37,34 +69,33 @@ function SpaceCamera({ selectedId, planetPositionsRef, controlsRef }) {
       const pPos = planetPositionsRef.current[selectedId];
       const planet = PLANET_BY_ID[selectedId];
       if (pPos && planet) {
-        // Offset camera target slightly right so the planet sits majestically left of the glass dossier
         const toCam = new THREE.Vector3(pPos.x, 0, pPos.z).normalize();
         const side = new THREE.Vector3(-toCam.z, 0, toCam.x);
-        const dist = planet.radius * (planet.hasRing ? 4.4 : 3.9);
+        const dist = planet.radius * (planet.hasRing ? 4.3 : 3.7);
 
         desiredTarget.current.set(
-          pPos.x + side.x * (planet.radius * 0.95),
+          pPos.x + side.x * (planet.radius * 0.9),
           pPos.y,
-          pPos.z + side.z * (planet.radius * 0.95)
+          pPos.z + side.z * (planet.radius * 0.9)
         );
         desiredPos.current.set(
           pPos.x + toCam.x * dist + side.x * (planet.radius * 1.15),
-          pPos.y + planet.radius * 0.85,
+          pPos.y + planet.radius * 0.72,
           pPos.z + toCam.z * dist + side.z * (planet.radius * 1.15)
         );
 
-        const speed = Math.min(1, delta * 3.1);
+        const speed = Math.min(1, delta * 3.4);
         camera.position.lerp(desiredPos.current, speed);
         controls.target.lerp(desiredTarget.current, speed);
         controls.update();
       }
-    } else if (transitioning.current) {
-      const speed = Math.min(1, delta * 2.4);
+    } else if (transitioningRef.current) {
+      const speed = Math.min(1, delta * 2.8);
       camera.position.lerp(OVERVIEW_POS, speed);
       controls.target.lerp(OVERVIEW_TARGET, speed);
       controls.update();
       if (camera.position.distanceTo(OVERVIEW_POS) < 0.25) {
-        transitioning.current = false;
+        transitioningRef.current = false;
       }
     }
   });
@@ -81,6 +112,7 @@ export default function UniverseScene({
 }) {
   const controlsRef = useRef();
   const planetPositionsRef = useRef({});
+  const transitioningRef = useRef(false);
 
   const handlePositionUpdate = useCallback((id, x, y, z) => {
     planetPositionsRef.current[id] = { x, y, z };
@@ -88,18 +120,24 @@ export default function UniverseScene({
 
   return (
     <Canvas
-      dpr={[1, 2]}
-      camera={{ position: [0, 22, 46], fov: 46, near: 0.2, far: 400 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
+      dpr={[1, 1.75]}
+      camera={{ position: [0, 15.5, 34], fov: 50, near: 0.6, far: 360 }}
+      gl={{
+        antialias: true,
+        powerPreference: 'high-performance',
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.14,
+      }}
       onPointerMissed={() => {
         if (selectedPlanet) onSelectPlanet(null);
       }}
     >
       <color attach="background" args={['#03030A']} />
-      <ambientLight intensity={0.28} color="#9BA8D9" />
-      <hemisphereLight args={['#8B5CF6', '#050612', 0.35]} />
+      <ambientLight intensity={0.42} color="#B8C4EC" />
+      <hemisphereLight args={['#8B5CF6', '#0B0D24', 0.45]} />
 
-      <StarField starCount={5500} spiralCount={7500} rotationSpeed={0.014} />
+      <NebulaBackdrop />
+      <StarField starCount={4600} spiralCount={6200} rotationSpeed={0.012} />
 
       <PlanetSystem
         selectedId={selectedPlanet?.id || null}
@@ -114,23 +152,28 @@ export default function UniverseScene({
         ref={controlsRef}
         enablePan={false}
         enableDamping
-        dampingFactor={0.055}
-        minDistance={8}
-        maxDistance={78}
-        maxPolarAngle={Math.PI * 0.62}
-        minPolarAngle={Math.PI * 0.16}
+        dampingFactor={0.06}
+        minDistance={6}
+        maxDistance={64}
+        maxPolarAngle={Math.PI * 0.66}
+        minPolarAngle={Math.PI * 0.14}
         enabled={!selectedPlanet}
+        onStart={() => {
+          // Immediately yield to user drag/zoom so camera never fights or flickers
+          transitioningRef.current = false;
+        }}
       />
 
       <SpaceCamera
         selectedId={selectedPlanet?.id || null}
         planetPositionsRef={planetPositionsRef}
         controlsRef={controlsRef}
+        transitioningRef={transitioningRef}
       />
 
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={0.42} intensity={0.78} />
-        <Vignette offset={0.26} darkness={0.58} />
+      <EffectComposer multisampling={0}>
+        <Bloom mipmapBlur luminanceThreshold={0.72} intensity={0.48} />
+        <Vignette offset={0.28} darkness={0.52} />
       </EffectComposer>
     </Canvas>
   );

@@ -117,17 +117,22 @@ function EventHorizonPortal({ warping }) {
 export default function PortalScene({ warping = false }) {
   return (
     <Canvas
-      dpr={[1, 2]}
-      camera={{ position: [0, 0.2, 12.6], fov: 50, near: 0.1, far: 300 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
+      dpr={[1, 1.75]}
+      camera={{ position: [0, 0.2, 12.6], fov: 50, near: 0.5, far: 260 }}
+      gl={{
+        antialias: true,
+        powerPreference: 'high-performance',
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.12,
+      }}
     >
       <color attach="background" args={['#03030A']} />
       <ambientLight intensity={0.4} />
-      <StarField starCount={5200} spiralCount={8500} warping={warping} rotationSpeed={0.045} />
+      <StarField starCount={4600} spiralCount={7200} warping={warping} rotationSpeed={0.04} />
       <EventHorizonPortal warping={warping} />
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={0.28} intensity={0.95} />
-        <Vignette offset={0.28} darkness={0.62} />
+      <EffectComposer multisampling={0}>
+        <Bloom mipmapBlur luminanceThreshold={0.55} intensity={0.62} />
+        <Vignette offset={0.28} darkness={0.56} />
       </EffectComposer>
     </Canvas>
   );

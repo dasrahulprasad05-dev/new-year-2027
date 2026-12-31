@@ -65,11 +65,21 @@ export default function Planet({
     return buildRadialRingGeometry(planet.radius * 1.45, planet.radius * 2.1, 128);
   }, [planet.hasRing, planet.radius, planet.ringStyle]);
 
+  const orbitLineGeometry = useMemo(() => {
+    const pts = [];
+    const segments = 160;
+    for (let i = 0; i <= segments; i++) {
+      const a = (i / segments) * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(a) * planet.orbitRadius, 0, Math.sin(a) * planet.orbitRadius));
+    }
+    return new THREE.BufferGeometry().setFromPoints(pts);
+  }, [planet.orbitRadius]);
+
   const atmosphereUniforms = useMemo(
     () => ({
       uColor: { value: new THREE.Color(planet.atmosphereColor) },
-      uIntensity: { value: isSelected || hovered ? 1.15 : 0.78 },
-      uPower: { value: planet.id === 'venus' ? 2.4 : 3.1 },
+      uIntensity: { value: isSelected || hovered ? 1.1 : 0.72 },
+      uPower: { value: planet.id === 'venus' ? 2.5 : 3.2 },
     }),
     [planet.atmosphereColor, planet.id]
   );
@@ -123,17 +133,15 @@ export default function Planet({
 
   return (
     <group>
-      {/* Subtle glowing orbital path ring */}
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[planet.orbitRadius - 0.025, planet.orbitRadius + 0.025, 160]} />
-        <meshBasicMaterial
+      {/* Crisp flicker-free orbital path line */}
+      <lineLoop geometry={orbitLineGeometry}>
+        <lineBasicMaterial
           color={isSelected || hovered ? planet.accent : '#8B5CF6'}
           transparent
-          opacity={isSelected ? 0.65 : hovered ? 0.4 : 0.16}
-          side={THREE.DoubleSide}
+          opacity={isSelected ? 0.72 : hovered ? 0.5 : 0.26}
           depthWrite={false}
         />
-      </mesh>
+      </lineLoop>
 
       {/* Planet orbiting anchor */}
       <group ref={orbitGroupRef}>
@@ -164,11 +172,11 @@ export default function Planet({
           {/* Animated clouds layer for Earth & Venus */}
           {cloudTex && (
             <mesh ref={cloudRef}>
-              <sphereGeometry args={[planet.radius * 1.018, 48, 48]} />
+              <sphereGeometry args={[planet.radius * 1.032, 48, 48]} />
               <meshStandardMaterial
                 map={cloudTex}
                 transparent
-                opacity={planet.id === 'venus' ? 0.65 : 0.72}
+                opacity={planet.id === 'venus' ? 0.6 : 0.68}
                 depthWrite={false}
                 roughness={0.9}
               />
@@ -177,7 +185,7 @@ export default function Planet({
 
           {/* Custom GLSL Fresnel Atmosphere Rim Glow */}
           <mesh>
-            <sphereGeometry args={[planet.radius * 1.14, 48, 48]} />
+            <sphereGeometry args={[planet.radius * 1.15, 48, 48]} />
             <shaderMaterial
               vertexShader={atmosphereVertexShader}
               fragmentShader={atmosphereFragmentShader}
@@ -224,27 +232,27 @@ export default function Planet({
           </mesh>
         ))}
 
-        {/* Crisp minimal 3D floating label (hidden when planet is zoomed open) */}
+        {/* Crisp constant-size 3D floating label (no sub-pixel zoom flicker) */}
         {!isSelected && (
           <Html
-            position={[0, planet.radius + 0.95, 0]}
+            position={[0, planet.radius + 0.85, 0]}
             center
-            distanceFactor={26}
+            zIndexRange={[10, 0]}
             style={{ pointerEvents: 'none' }}
           >
             <div
-              className="flex flex-col items-center whitespace-nowrap transition-transform duration-300"
+              className="flex flex-col items-center whitespace-nowrap transition-transform duration-200"
               style={{ transform: hovered ? 'scale(1.12)' : 'scale(1)' }}
             >
-              <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[#050614]/75 px-2.5 py-0.5 backdrop-blur-md">
+              <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-[#050614]/82 px-2.5 py-0.5 backdrop-blur-md">
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{
                     backgroundColor: planet.accent,
-                    boxShadow: `0 0 10px ${planet.accent}`,
+                    boxShadow: `0 0 8px ${planet.accent}`,
                   }}
                 />
-                <span className="font-hud text-[9px] tracking-[0.22em] text-white/95">
+                <span className="font-hud text-[9px] tracking-[0.2em] text-white">
                   {planet.name}
                 </span>
                 {hasGoal && (
@@ -254,7 +262,7 @@ export default function Planet({
                 )}
               </div>
               <span
-                className="mt-0.5 font-serif-editorial text-xs italic tracking-wide opacity-80"
+                className="mt-0.5 font-serif-editorial text-xs italic tracking-wide drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
                 style={{ color: planet.accent }}
               >
                 {planet.theme}

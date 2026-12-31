@@ -104,10 +104,10 @@ export default function StarField({
           <bufferAttribute attach="attributes-color" args={[starColors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={0.28}
+          size={0.38}
           vertexColors
           transparent
-          opacity={0.9}
+          opacity={0.82}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           sizeAttenuation
@@ -121,10 +121,10 @@ export default function StarField({
             <bufferAttribute attach="attributes-color" args={[spiralColors, 3]} />
           </bufferGeometry>
           <pointsMaterial
-            size={0.18}
+            size={0.28}
             vertexColors
             transparent
-            opacity={0.78}
+            opacity={0.56}
             depthWrite={false}
             blending={THREE.AdditiveBlending}
             sizeAttenuation
