@@ -61,10 +61,17 @@ export default function Planet({
   const ringGeo = useMemo(() => {
     if (!planet.hasRing) return null;
     if (planet.ringStyle === 'cassini') {
-      return buildRadialRingGeometry(planet.radius * 1.32, planet.radius * 2.55, 160);
+      return buildRadialRingGeometry(planet.radius * 1.34, planet.radius * 2.42, 160);
     }
-    return buildRadialRingGeometry(planet.radius * 1.45, planet.radius * 2.1, 128);
+    return buildRadialRingGeometry(planet.radius * 1.38, planet.radius * 1.82, 128);
   }, [planet.hasRing, planet.radius, planet.ringStyle]);
+
+  const tiltQuat = useMemo(() => {
+    const euler = new THREE.Euler(planet.orbitTiltX || 0, 0, planet.orbitTiltZ || 0);
+    return new THREE.Quaternion().setFromEuler(euler);
+  }, [planet.orbitTiltX, planet.orbitTiltZ]);
+
+  const tempWorldVec = useMemo(() => new THREE.Vector3(), []);
 
   const orbitLineGeometry = useMemo(() => {
     const pts = [];
@@ -95,16 +102,16 @@ export default function Planet({
       angleRef.current += delta * planet.orbitSpeed;
     }
 
-    const x = Math.cos(angleRef.current) * planet.orbitRadius;
-    const z = Math.sin(angleRef.current) * planet.orbitRadius;
-    const y = Math.sin(angleRef.current * 2 + planet.initialAngle) * 0.45;
+    const localX = Math.cos(angleRef.current) * planet.orbitRadius;
+    const localZ = Math.sin(angleRef.current) * planet.orbitRadius;
 
     if (orbitGroupRef.current) {
-      orbitGroupRef.current.position.set(x, y, z);
+      orbitGroupRef.current.position.set(localX, 0, localZ);
     }
 
     if (onPositionUpdate) {
-      onPositionUpdate(planet.id, x, y, z);
+      tempWorldVec.set(localX, 0, localZ).applyQuaternion(tiltQuat);
+      onPositionUpdate(planet.id, tempWorldVec.x, tempWorldVec.y, tempWorldVec.z);
     }
 
     if (planetRef.current) {
@@ -133,7 +140,7 @@ export default function Planet({
   });
 
   return (
-    <group>
+    <group rotation={[planet.orbitTiltX || 0, 0, planet.orbitTiltZ || 0]}>
       {/* Crisp flicker-free orbital path line */}
       <lineLoop geometry={orbitLineGeometry}>
         <lineBasicMaterial

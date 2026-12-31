@@ -8,7 +8,7 @@ import PlanetSystem from './PlanetSystem';
 import { PLANET_BY_ID } from '../data/planets';
 import { getSoftGlowTexture } from './proceduralTextures';
 
-const OVERVIEW_POS = new THREE.Vector3(0, 15.5, 34);
+const OVERVIEW_POS = new THREE.Vector3(0, 22, 52);
 const OVERVIEW_TARGET = new THREE.Vector3(0, 0, 0);
 
 function NebulaBackdrop() {
@@ -121,7 +121,7 @@ export default function UniverseScene({
   return (
     <Canvas
       dpr={[1, 1.75]}
-      camera={{ position: [0, 15.5, 34], fov: 50, near: 0.6, far: 360 }}
+      camera={{ position: [0, 22, 52], fov: 50, near: 0.6, far: 420 }}
       gl={{
         antialias: true,
         powerPreference: 'high-performance',
@@ -154,9 +154,9 @@ export default function UniverseScene({
         enableDamping
         dampingFactor={0.06}
         minDistance={6}
-        maxDistance={64}
-        maxPolarAngle={Math.PI * 0.66}
-        minPolarAngle={Math.PI * 0.14}
+        maxDistance={96}
+        maxPolarAngle={Math.PI * 0.72}
+        minPolarAngle={Math.PI * 0.12}
         enabled={!selectedPlanet}
         onStart={() => {
           // Immediately yield to user drag/zoom so camera never fights or flickers

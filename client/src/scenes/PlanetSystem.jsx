@@ -28,7 +28,7 @@ function SolStar() {
   return (
     <group>
       <mesh>
-        <sphereGeometry args={[3.25, 64, 64]} />
+        <sphereGeometry args={[2.9, 64, 64]} />
         <shaderMaterial
           ref={matRef}
           vertexShader={sunVertexShader}
@@ -63,9 +63,9 @@ function AsteroidBelt({ count = 1100 }) {
     const c3 = new THREE.Color('#A78BFA');
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const r = 16.0 + (Math.random() - 0.5) * 1.4;
+      const r = 20.1 + (Math.random() - 0.5) * 1.4;
       pos[i * 3] = Math.cos(a) * r;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 0.7;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 0.9;
       pos[i * 3 + 2] = Math.sin(a) * r;
       const c = i % 5 === 0 ? c1 : i % 3 === 0 ? c3 : c2;
       col[i * 3] = c.r;

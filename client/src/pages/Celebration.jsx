@@ -12,6 +12,8 @@ const FIREWORK_PALETTES = [
   ['#A78BFA', '#C4B5FD', '#22D3EE'],
   ['#FB923C', '#FDBA74', '#FEF08A'],
   ['#34D399', '#6EE7B7', '#A7F3D0'],
+  ['#60A5FA', '#E879F9', '#FEF9C3'],
+  ['#FB7185', '#FDE047', '#FFFFFF'],
 ];
 
 export default function Celebration() {
@@ -28,17 +30,41 @@ export default function Celebration() {
 
   const spawnBurst = useCallback((x, y, style = 'sphere') => {
     const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
-    const count = style === 'ring' ? 68 : 96;
+    const count =
+      style === 'willow' ? 115 : style === 'double-ring' ? 96 : style === 'crackler' ? 120 : 108;
 
     for (let i = 0; i < count; i++) {
       let angle;
       let speed;
-      if (style === 'ring') {
-        angle = (i / count) * Math.PI * 2;
-        speed = 4.2 + Math.random() * 0.6;
+      let gravity = 0.055;
+      let friction = 0.978;
+      let decay = 0.007 + Math.random() * 0.009;
+      let color = palette[Math.floor(Math.random() * palette.length)];
+      let size = 1.8 + Math.random() * 2.2;
+
+      if (style === 'double-ring') {
+        const outer = i % 2 === 0;
+        angle = ((Math.floor(i / 2)) / (count / 2)) * Math.PI * 2;
+        speed = outer ? 5.6 + Math.random() * 0.45 : 3.2 + Math.random() * 0.35;
+        color = outer ? palette[0] : palette[1];
+        size = outer ? 2.5 : 2.1;
+      } else if (style === 'willow') {
+        angle = Math.random() * Math.PI * 2;
+        speed = 1.6 + Math.random() * 4.4;
+        gravity = 0.072;
+        friction = 0.962;
+        decay = 0.0045 + Math.random() * 0.0055;
+        color = i % 4 === 0 ? '#FFFBEB' : '#F5C76B';
+        size = 2.0 + Math.random() * 1.4;
+      } else if (style === 'crackler') {
+        angle = Math.random() * Math.PI * 2;
+        speed = (1.4 + Math.random() * 6.2) * (Math.random() < 0.3 ? 0.48 : 1);
+        decay = 0.0065 + Math.random() * 0.011;
+        color = i % 3 === 0 ? '#FFFFFF' : palette[Math.floor(Math.random() * palette.length)];
+        size = 1.6 + Math.random() * 2.6;
       } else {
         angle = Math.random() * Math.PI * 2;
-        speed = (1.2 + Math.random() * 5.2) * (Math.random() < 0.25 ? 0.55 : 1);
+        speed = (1.5 + Math.random() * 5.8) * (Math.random() < 0.25 ? 0.52 : 1);
       }
 
       particlesRef.current.push({
@@ -47,42 +73,41 @@ export default function Celebration() {
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         alpha: 1,
-        decay: 0.008 + Math.random() * 0.011,
-        size: style === 'ring' ? 2.4 : 1.7 + Math.random() * 2.1,
-        color: palette[Math.floor(Math.random() * palette.length)],
-        gravity: 0.055,
-        friction: 0.978,
+        decay,
+        size,
+        color,
+        gravity,
+        friction,
+        twinkle: style === 'crackler' && Math.random() < 0.55,
         trail: [],
       });
     }
-    cosmicAudio.playFireworkBoom(style === 'ring' ? 1.1 : 0.9);
+    cosmicAudio.playFireworkBoom(style === 'double-ring' ? 1.15 : style === 'willow' ? 0.95 : 0.9);
   }, []);
 
-  const launchRocket = useCallback(
-    (targetX, targetY) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const w = canvas.width;
-      const h = canvas.height;
-      const tx = targetX ?? w * (0.14 + Math.random() * 0.72);
-      const ty = targetY ?? h * (0.14 + Math.random() * 0.38);
-      const startX = tx + (Math.random() - 0.5) * 140;
-      const speedY = -10.5 - Math.random() * 4;
-      const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+  const launchRocket = useCallback((targetX, targetY) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const tx = targetX ?? w * (0.08 + Math.random() * 0.84);
+    const ty = targetY ?? h * (0.1 + Math.random() * 0.44);
+    const startX = tx + (Math.random() - 0.5) * 180;
+    const speedY = -11 - Math.random() * 4.5;
+    const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+    const styles = ['sphere', 'double-ring', 'willow', 'crackler'];
 
-      rocketsRef.current.push({
-        x: startX,
-        y: h + 10,
-        tx,
-        ty,
-        vx: (tx - startX) / 46,
-        vy: speedY,
-        color: palette[0],
-        style: Math.random() < 0.32 ? 'ring' : 'sphere',
-      });
-    },
-    []
-  );
+    rocketsRef.current.push({
+      x: startX,
+      y: h + 10,
+      tx,
+      ty,
+      vx: (tx - startX) / 44,
+      vy: speedY,
+      color: palette[0],
+      style: styles[Math.floor(Math.random() * styles.length)],
+    });
+  }, []);
 
   // Live countdown ticker
   useEffect(() => {
@@ -135,10 +160,12 @@ export default function Celebration() {
       }
 
       ambientTimer += 1;
-      const interval = revealed ? 34 : 92;
+      const interval = revealed ? 16 : 38;
       if (ambientTimer > interval) {
         ambientTimer = 0;
         launchRocket();
+        if (Math.random() < (revealed ? 0.72 : 0.45)) launchRocket();
+        if (revealed && Math.random() < 0.35) launchRocket();
       }
 
       // Update rockets
@@ -180,6 +207,8 @@ export default function Celebration() {
           continue;
         }
 
+        const flicker = p.twinkle ? 0.45 + Math.random() * 0.65 : 1;
+
         if (p.trail.length > 1) {
           ctx.beginPath();
           ctx.moveTo(p.trail[0].x, p.trail[0].y);
@@ -187,16 +216,16 @@ export default function Celebration() {
             ctx.lineTo(p.trail[t].x, p.trail[t].y);
           }
           ctx.strokeStyle = p.color;
-          ctx.globalAlpha = p.alpha * 0.45;
-          ctx.lineWidth = p.size * 0.85;
+          ctx.globalAlpha = p.alpha * 0.48 * flicker;
+          ctx.lineWidth = p.size * 0.9;
           ctx.stroke();
         }
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.alpha;
-        ctx.shadowBlur = 12;
+        ctx.globalAlpha = p.alpha * flicker;
+        ctx.shadowBlur = 14;
         ctx.shadowColor = p.color;
         ctx.fill();
         ctx.shadowBlur = 0;
@@ -204,9 +233,13 @@ export default function Celebration() {
       }
     };
 
-    // Immediate opening salvo
-    setTimeout(() => launchRocket(window.innerWidth * 0.3, window.innerHeight * 0.28), 250);
-    setTimeout(() => launchRocket(window.innerWidth * 0.7, window.innerHeight * 0.24), 520);
+    // Rich opening salvo (5 simultaneous shells across the sky)
+    [0.16, 0.34, 0.52, 0.7, 0.84].forEach((xr, idx) => {
+      setTimeout(
+        () => launchRocket(window.innerWidth * xr, window.innerHeight * (0.18 + (idx % 2) * 0.12)),
+        idx * 170 + 120
+      );
+    });
     raf = requestAnimationFrame(loop);
 
     return () => {
@@ -225,17 +258,20 @@ export default function Celebration() {
     if (finaleTimerRef.current) clearInterval(finaleTimerRef.current);
     finaleTimerRef.current = setInterval(() => {
       launchRocket();
-      if (Math.random() < 0.7) launchRocket();
+      launchRocket();
+      if (Math.random() < 0.75) launchRocket();
       count += 1;
-      if (count >= 16) {
+      if (count >= 20) {
         clearInterval(finaleTimerRef.current);
         setFinaleActive(false);
       }
-    }, 240);
+    }, 180);
   };
 
   const handleCanvasClick = (e) => {
     launchRocket(e.clientX, e.clientY);
+    setTimeout(() => launchRocket(e.clientX + (Math.random() - 0.5) * 160, e.clientY + (Math.random() - 0.5) * 90), 90);
+    setTimeout(() => launchRocket(e.clientX + (Math.random() - 0.5) * 180, e.clientY + (Math.random() - 0.5) * 90), 180);
   };
 
   return (
