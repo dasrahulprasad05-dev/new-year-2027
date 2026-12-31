@@ -124,30 +124,28 @@ export const portalDiskFragmentShader = /* glsl */ `
     float r = length(uv);
     float angle = atan(uv.y, uv.x);
 
-    // Relativistic spiral accretion streams
-    float twist = angle + 4.2 / (r + 0.25) - uTime * 0.55;
-    float streams = 0.5 + 0.5 * sin(twist * 5.0 + noise(vec2(r * 6.0, angle * 3.0)) * 4.2);
-    float wisps = noise(vec2(r * 9.0 - uTime * 0.65, twist * 2.5));
+    // Refined silky Interstellar accretion wisps
+    float twist = angle + 3.2 / (r + 0.35) - uTime * 0.28;
+    float streams = 0.5 + 0.5 * sin(twist * 4.0 + noise(vec2(r * 5.0, angle * 2.0)) * 3.0);
+    float wisps = noise(vec2(r * 8.0 - uTime * 0.3, twist * 1.8));
 
-    // Luminous ring window with dark event horizon center
-    float innerEdge = smoothstep(0.26, 0.36, r);
-    float outerEdge = 1.0 - smoothstep(0.62, 0.99, r);
+    // Wide delicate outer halo with deep dark velvet center
+    float innerEdge = smoothstep(0.32, 0.52, r);
+    float outerEdge = 1.0 - smoothstep(0.68, 0.99, r);
     float ringMask = innerEdge * outerEdge;
 
-    float brightRing = exp(-pow((r - 0.37) * 14.0, 2.0));
-    float energy = ringMask * (0.45 + 0.75 * streams * wisps) + brightRing * 1.35;
+    float fineLine = exp(-pow((r - 0.44) * 28.0, 2.0));
+    float energy = ringMask * (0.28 + 0.58 * streams * wisps) + fineLine * 0.68;
 
-    vec3 cyan = vec3(0.14, 0.85, 0.98);
-    vec3 violet = vec3(0.56, 0.36, 0.98);
-    vec3 gold = vec3(1.0, 0.80, 0.42);
-    vec3 rose = vec3(0.96, 0.44, 0.72);
+    vec3 deepIndigo = vec3(0.30, 0.18, 0.62);
+    vec3 cyanTint = vec3(0.10, 0.62, 0.78);
+    vec3 warmGold = vec3(0.96, 0.74, 0.36);
 
-    vec3 col = mix(violet, cyan, smoothstep(0.2, 0.8, streams));
-    col = mix(col, rose, smoothstep(0.45, 0.85, r) * 0.45);
-    col = mix(col, gold * 1.25, brightRing * 0.85);
+    vec3 col = mix(deepIndigo, cyanTint, smoothstep(0.3, 0.85, streams) * 0.55);
+    col = mix(col, warmGold, smoothstep(0.35, 0.75, 1.0 - r) * 0.65 + fineLine * 0.75);
 
-    float alpha = clamp(energy, 0.0, 1.0);
+    float alpha = clamp(energy * 0.78, 0.0, 0.82);
     if (alpha < 0.01) discard;
-    gl_FragColor = vec4(col * (1.0 + brightRing * 0.9), alpha);
+    gl_FragColor = vec4(col, alpha);
   }
 `;
