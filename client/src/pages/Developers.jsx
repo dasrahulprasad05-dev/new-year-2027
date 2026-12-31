@@ -3,8 +3,8 @@ import { motion } from 'framer-motion';
 import { Terminal, ExternalLink, ShieldCheck, Cpu, ArrowUpRight, Copy, Check } from 'lucide-react';
 import HackerScene from '../scenes/HackerScene';
 
-// Replace this single URL with any exact portfolio / profile link you want!
-const DEVELOPER_LINK_URL = 'https://github.com/dasrahulprasad05-dev';
+// Developer portfolio URL
+const DEVELOPER_LINK_URL = 'https://rahul-protfolio-orcin.vercel.app/';
 
 const TERMINAL_LINES = [
   { cmd: 'whoami', out: 'Rahul Prasad Das — Dreamer · Developer · AI Explorer' },
