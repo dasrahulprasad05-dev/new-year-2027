@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Send, Download, Star, Globe, Lock } from 'lucide-react';
+import { Sparkles, Send, Download, Star, Globe, Lock, X, Compass } from 'lucide-react';
 import WishConstellationScene from '../scenes/WishConstellationScene';
 import { PLANETS } from '../data/planets';
 import { useGalaxy } from '../context/GalaxyContext';
@@ -27,12 +28,14 @@ export default function Wish() {
   const [error, setError] = useState('');
   const [launchedWish, setLaunchedWish] = useState(null);
   const [launchTrigger, setLaunchTrigger] = useState(null);
+  const [launchOverlay, setLaunchOverlay] = useState(null);
+  const confirmRef = useRef(null);
 
   const handleLaunch = async (e) => {
     e.preventDefault();
     setError('');
-    if (message.trim().length < 5) {
-      setError('Write at least 5 characters for your 2027 wish.');
+    if (message.trim().length < 2) {
+      setError('Please write your 2027 wish before launching.');
       return;
     }
 
@@ -51,6 +54,7 @@ export default function Wish() {
         addWishLocal(created);
       }
       setLaunchedWish(created);
+      setLaunchOverlay(created);
       setLaunchTrigger({
         id: created.id || Date.now(),
         color: created.color,
@@ -61,6 +65,9 @@ export default function Wish() {
       });
       cosmicAudio.playWishChime();
       setMessage('');
+      setTimeout(() => {
+        confirmRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 150);
     } catch (err) {
       setError(err.message || 'Could not launch wish right now.');
     } finally {
@@ -257,6 +264,7 @@ export default function Wish() {
             <AnimatePresence>
               {launchedWish && (
                 <motion.div
+                  ref={confirmRef}
                   initial={{ opacity: 0, y: 18, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0 }}
@@ -362,6 +370,123 @@ export default function Wish() {
           </div>
         </div>
       </div>
+
+      {/* Full-Screen Cinematic Wish Launch Celebration Overlay */}
+      <AnimatePresence>
+        {launchOverlay && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-6 backdrop-blur-md"
+            onClick={() => setLaunchOverlay(null)}
+          >
+            {/* Shooting Star Streak Across Screen */}
+            <motion.div
+              key={launchOverlay.id}
+              initial={{ x: '-45vw', y: '42vh', scale: 0.4, opacity: 1 }}
+              animate={{ x: '45vw', y: '-42vh', scale: 1.5, opacity: 0 }}
+              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1] }}
+              className="pointer-events-none fixed h-3 w-48 -rotate-35 rounded-full blur-[2px]"
+              style={{
+                background: `linear-gradient(90deg, transparent, ${launchOverlay.color}, #FFFFFF)`,
+                boxShadow: `0 0 40px ${launchOverlay.color}, 0 0 80px #FFFFFF`,
+              }}
+            />
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.85, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92 }}
+              transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="glass-panel relative w-full max-w-lg rounded-3xl p-8 text-center"
+              style={{
+                borderColor: `${launchOverlay.color}88`,
+                boxShadow: `0 30px 120px rgba(0,0,0,0.85), 0 0 80px ${launchOverlay.color}33`,
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setLaunchOverlay(null)}
+                aria-label="Close"
+                className="btn-ghost-glass absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#CBD5E1] hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              {/* Glowing Star Burst Emblem */}
+              <motion.div
+                initial={{ scale: 0, rotate: -90 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ duration: 0.65, delay: 0.25, type: 'spring' }}
+                className="mx-auto flex h-20 w-20 items-center justify-center rounded-full"
+                style={{
+                  background: `radial-gradient(circle, #FFFFFF 0%, ${launchOverlay.color} 45%, transparent 72%)`,
+                  boxShadow: `0 0 60px ${launchOverlay.color}99`,
+                }}
+              >
+                <Sparkles className="h-8 w-8 text-[#060612]" />
+              </motion.div>
+
+              <p
+                className="mt-5 font-hud text-[10px] tracking-[0.32em]"
+                style={{ color: launchOverlay.color }}
+              >
+                ✦ WISH LAUNCHED INTO THE UNIVERSE ✦
+              </p>
+
+              <h3 className="mt-3 font-serif-editorial text-3xl italic leading-snug text-white">
+                “{launchOverlay.message}”
+              </h3>
+
+              <p className="mt-3 text-xs text-[#94A3B8]">
+                Now shining near{' '}
+                <span className="font-semibold text-white">
+                  {String(launchOverlay.planet).toUpperCase()}
+                </span>{' '}
+                · Signed <span className="text-white">{launchOverlay.author}</span>
+              </p>
+
+              <div className="mt-7 flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadWishCard({
+                      author: launchOverlay.author,
+                      message: launchOverlay.message,
+                      planetName: launchOverlay.planet,
+                      color: launchOverlay.color,
+                    })
+                  }
+                  className="btn-gold flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-3.5 font-hud text-xs font-semibold tracking-[0.2em]"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>DOWNLOAD WISH STAR CARD</span>
+                </button>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link
+                    to="/explore"
+                    onClick={() => setLaunchOverlay(null)}
+                    className="btn-ghost-glass flex items-center justify-center gap-2 rounded-full py-3 text-xs text-white"
+                  >
+                    <Compass className="h-3.5 w-3.5 text-[#22D3EE]" />
+                    <span>See in Universe</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setLaunchOverlay(null)}
+                    className="btn-ghost-glass flex cursor-pointer items-center justify-center gap-2 rounded-full py-3 text-xs text-[#CBD5E1]"
+                  >
+                    <span>Make Another</span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

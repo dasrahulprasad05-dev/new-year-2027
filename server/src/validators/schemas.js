@@ -12,7 +12,7 @@ export const createWishSchema = z.object({
   message: z
     .string()
     .trim()
-    .min(5, 'Write at least 5 characters for your wish')
+    .min(2, 'Write at least 2 characters for your wish')
     .max(260, 'Wish must be 260 characters or fewer'),
   planet: z.enum(PLANET_IDS).default('jupiter'),
   color: z
