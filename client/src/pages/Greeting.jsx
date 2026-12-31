@@ -5,12 +5,13 @@ import { Download, Share2, Copy, Check, Sparkles, MessageCircle } from 'lucide-r
 import { GREETING_THEMES, downloadGreetingCard } from '../utils/cardCanvas';
 import { saveGreetingRecord } from '../services/api';
 import { cosmicAudio } from '../utils/audio';
+import IndianCardArt from '../components/greeting/IndianCardArt';
 
 const TEMPLATES = [
+  'Wishing you and your family a joyous, prosperous, and blessed New Year 2027 filled with peace, health, and warm celebrations.',
+  'May the auspicious light of 2027 welcome endless happiness, abundance, and new beginnings into your home.',
   'May 2027 bring you bold adventures, peaceful mornings, and dreams that finally outgrow your doubts.',
-  'Wishing you a constellation of bright days, fearless leaps, and laughter that echoes all year long.',
-  'Here is to new horizons, quiet courage, deeper friendships, and every extraordinary chapter waiting for you in 2027.',
-  'As the universe turns to 2027, may every star align in favor of your happiness, growth, and peace.',
+  'Here is to laughter with loved ones, good health, success in every step, and unforgettable memories throughout 2027.',
 ];
 
 export default function Greeting() {
@@ -18,14 +19,15 @@ export default function Greeting() {
   const [sender, setSender] = useState(searchParams.get('from') || '');
   const [recipient, setRecipient] = useState(searchParams.get('to') || '');
   const [themeKey, setThemeKey] = useState(
-    GREETING_THEMES[searchParams.get('theme')] ? searchParams.get('theme') : 'supernova'
+    GREETING_THEMES[searchParams.get('theme')] ? searchParams.get('theme') : 'utsav'
   );
   const [message, setMessage] = useState(searchParams.get('msg') || TEMPLATES[0]);
   const [copied, setCopied] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const isIncoming = Boolean(searchParams.get('to') && searchParams.get('from'));
 
-  const theme = GREETING_THEMES[themeKey] || GREETING_THEMES.supernova;
+  const theme = GREETING_THEMES[themeKey] || GREETING_THEMES.utsav;
+  const isIndian = theme.style === 'indian';
 
   useEffect(() => {
     if (isIncoming) {
@@ -253,36 +255,64 @@ export default function Greeting() {
                   className="pointer-events-none absolute inset-4 rounded-2xl border opacity-45"
                   style={{ borderColor: theme.border }}
                 />
-                {/* Decorative orbital ellipses */}
-                <div
-                  className="pointer-events-none absolute -right-14 top-8 h-28 w-72 -rotate-12 rounded-full border opacity-25"
-                  style={{ borderColor: theme.accent }}
-                />
-
-                <div className="relative z-10 flex h-full flex-col items-center justify-between py-3 text-center">
+                {/* Traditional Indian Festive Artwork (Banana Trees, Toran Garland, Flowers, Diyas, Mandala) */}
+                {isIndian ? (
+                  <IndianCardArt
+                    accent={theme.accent}
+                    secondary={theme.secondary}
+                    leaf={theme.leaf}
+                  />
+                ) : (
                   <div
-                    className="flex items-center gap-2 font-hud text-[10px] tracking-[0.34em]"
+                    className="pointer-events-none absolute -right-14 top-8 h-28 w-72 -rotate-12 rounded-full border opacity-25"
+                    style={{ borderColor: theme.accent }}
+                  />
+                )}
+
+                <div
+                  className={`relative z-10 flex h-full flex-col items-center justify-between text-center ${
+                    isIndian ? 'px-16 pb-6 pt-16' : 'py-3'
+                  }`}
+                >
+                  <div
+                    className={`flex items-center gap-2 ${
+                      isIndian
+                        ? 'font-display text-xs font-semibold tracking-[0.26em]'
+                        : 'font-hud text-[10px] tracking-[0.34em]'
+                    }`}
                     style={{ color: theme.accent }}
                   >
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span>GALAXY 2027 · NEW YEAR TRANSMISSION</span>
+                    <span>
+                      {isIndian
+                        ? 'सुस्वागतम · WELCOME 2027'
+                        : 'GALAXY 2027 · NEW YEAR TRANSMISSION'}
+                    </span>
                     <Sparkles className="h-3.5 w-3.5" />
                   </div>
 
                   <div>
                     <h3
-                      className="font-display text-4xl font-bold tracking-tight md:text-5xl"
+                      className={`font-display font-bold tracking-tight ${
+                        isIndian ? 'text-3xl md:text-4xl' : 'text-4xl md:text-5xl'
+                      }`}
                       style={{ color: theme.text }}
                     >
                       Happy New Year, {recipient.trim() || 'Friend'}
                     </h3>
                     <p
-                      className="mt-2 font-serif-editorial text-xl italic opacity-90"
+                      className="mt-2 font-serif-editorial text-xl italic opacity-95"
                       style={{ color: theme.accent }}
                     >
-                      May 2027 unfold beyond every horizon you imagine.
+                      {isIndian
+                        ? 'May 2027 bring auspicious beginnings, health & prosperity.'
+                        : 'May 2027 unfold beyond every horizon you imagine.'}
                     </p>
-                    <p className="mx-auto mt-6 max-w-lg text-base font-light leading-relaxed text-[#EEF2FF]/90">
+                    <p
+                      className={`mx-auto mt-4 font-light leading-relaxed text-[#FFF8E7]/92 ${
+                        isIndian ? 'max-w-md text-sm md:text-[15px]' : 'max-w-lg text-base'
+                      }`}
+                    >
                       “{message}”
                     </p>
                   </div>
@@ -292,10 +322,14 @@ export default function Greeting() {
                       className="font-display text-sm font-semibold tracking-wide"
                       style={{ color: theme.accent }}
                     >
-                      With stardust & warmth — {sender.trim() || 'A Stargazer'}
+                      {isIndian
+                        ? `With warm blessings & joy — ${sender.trim() || 'Your Well-Wisher'}`
+                        : `With stardust & warmth — ${sender.trim() || 'A Stargazer'}`}
                     </p>
-                    <p className="mt-1 font-hud text-[8px] tracking-[0.3em] text-white/40">
-                      EXPLORE THE UNIVERSE · DISCOVER YOUR POSSIBILITIES · BEGIN AGAIN
+                    <p className="mt-1 font-hud text-[8px] tracking-[0.28em] text-white/50">
+                      {isIndian
+                        ? 'SHUBH NAV VARSH 2027 · GALAXY 2027'
+                        : 'EXPLORE THE UNIVERSE · DISCOVER YOUR POSSIBILITIES · BEGIN AGAIN'}
                     </p>
                   </div>
                 </div>
