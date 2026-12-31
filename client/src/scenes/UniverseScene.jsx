@@ -71,17 +71,17 @@ function SpaceCamera({ selectedId, planetPositionsRef, controlsRef, transitionin
       if (pPos && planet) {
         const toCam = new THREE.Vector3(pPos.x, 0, pPos.z).normalize();
         const side = new THREE.Vector3(-toCam.z, 0, toCam.x);
-        const dist = planet.radius * (planet.hasRing ? 4.3 : 3.7);
+        const dist = planet.radius * (planet.hasRing ? 4.9 : 4.55);
 
         desiredTarget.current.set(
-          pPos.x + side.x * (planet.radius * 0.9),
+          pPos.x + side.x * (planet.radius * 1.15),
           pPos.y,
-          pPos.z + side.z * (planet.radius * 0.9)
+          pPos.z + side.z * (planet.radius * 1.15)
         );
         desiredPos.current.set(
-          pPos.x + toCam.x * dist + side.x * (planet.radius * 1.15),
-          pPos.y + planet.radius * 0.72,
-          pPos.z + toCam.z * dist + side.z * (planet.radius * 1.15)
+          pPos.x + toCam.x * dist + side.x * (planet.radius * 1.35),
+          pPos.y + planet.radius * 0.78,
+          pPos.z + toCam.z * dist + side.z * (planet.radius * 1.35)
         );
 
         const speed = Math.min(1, delta * 3.4);

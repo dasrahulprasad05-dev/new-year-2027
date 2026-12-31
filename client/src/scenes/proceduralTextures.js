@@ -307,3 +307,36 @@ export function getSoftGlowTexture(inner = '#FFFFFF', mid = '#8B5CF6') {
   textureCache.set(key, tex);
   return tex;
 }
+
+export function getStarDotTexture(softness = 'star') {
+  const key = `dot-${softness}`;
+  if (textureCache.has(key)) return textureCache.get(key);
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const half = size / 2;
+
+  const g = ctx.createRadialGradient(half, half, 0, half, half, half);
+  if (softness === 'asteroid') {
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.55, 'rgba(235,235,245,0.92)');
+    g.addColorStop(0.8, 'rgba(200,200,220,0.35)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+  } else {
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.18, 'rgba(255,255,255,0.92)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.32)');
+    g.addColorStop(0.75, 'rgba(255,255,255,0.06)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  textureCache.set(key, tex);
+  return tex;
+}

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { PLANETS } from '../data/planets';
 import Planet from './Planet';
 import { sunVertexShader, sunFragmentShader } from './shaders';
-import { getSoftGlowTexture } from './proceduralTextures';
+import { getSoftGlowTexture, getStarDotTexture } from './proceduralTextures';
 
 function SolStar() {
   const matRef = useRef();
@@ -54,6 +54,7 @@ function SolStar() {
 
 function AsteroidBelt({ count = 1100 }) {
   const ref = useRef();
+  const asteroidTex = useMemo(() => getStarDotTexture('asteroid'), []);
   const { positions, colors } = useMemo(() => {
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
@@ -85,10 +86,11 @@ function AsteroidBelt({ count = 1100 }) {
         <bufferAttribute attach="attributes-color" args={[colors, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        size={0.18}
+        map={asteroidTex}
+        size={0.24}
         vertexColors
         transparent
-        opacity={0.65}
+        opacity={0.72}
         depthWrite={false}
         sizeAttenuation
       />
@@ -138,6 +140,7 @@ export default function PlanetSystem({
           key={planet.id}
           planet={planet}
           isSelected={selectedId === planet.id}
+          anySelected={Boolean(selectedId)}
           hasGoal={Boolean(goalsByPlanet[planet.id]?.length)}
           onSelect={onSelectPlanet}
           onPositionUpdate={onPositionUpdate}

@@ -34,18 +34,26 @@ export default function Explore() {
 
       {/* Top-left atmospheric HUD title & progress */}
       <div className="pointer-events-none fixed left-7 top-24 z-20 max-w-sm">
-        <span className="font-hud text-[10px] tracking-[0.3em] text-[#22D3EE]">
-          SECTOR 02 · SOL 2027 SYSTEM
-        </span>
-        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-white">
-          Explore Your Universe
-        </h1>
-        <p className="mt-1.5 text-sm text-[#94A3B8]">
-          Drag to orbit · Scroll to zoom · Click any planet to unlock its possibilities.
-        </p>
+        {!selectedPlanet && (
+          <>
+            <span className="font-hud text-[10px] tracking-[0.3em] text-[#22D3EE]">
+              SECTOR 02 · SOL 2027 SYSTEM
+            </span>
+            <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-white">
+              Explore Your Universe
+            </h1>
+            <p className="mt-1.5 text-sm text-[#94A3B8]">
+              Drag to orbit · Scroll to zoom · Click any planet to unlock its possibilities.
+            </p>
+          </>
+        )}
 
         {/* Constellation illumination meter */}
-        <div className="glass-pill mt-4 inline-flex items-center gap-3 rounded-full px-4 py-2">
+        <div
+          className={`glass-pill inline-flex items-center gap-3 rounded-full px-4 py-2 ${
+            selectedPlanet ? 'mt-0' : 'mt-4'
+          }`}
+        >
           <Sparkles className="h-3.5 w-3.5 text-[#F5C76B]" />
           <div className="flex items-center gap-1.5">
             {PLANETS.map((p) => {

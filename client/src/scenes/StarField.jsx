@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { getStarDotTexture } from './proceduralTextures';
 
 export default function StarField({
   starCount = 5500,
@@ -12,6 +13,7 @@ export default function StarField({
   const starRef = useRef();
   const spiralRef = useRef();
   const warpProgress = useRef(0);
+  const starTex = useMemo(() => getStarDotTexture('star'), []);
 
   const { starPositions, starColors } = useMemo(() => {
     const positions = new Float32Array(starCount * 3);
@@ -104,10 +106,11 @@ export default function StarField({
           <bufferAttribute attach="attributes-color" args={[starColors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={0.38}
+          map={starTex}
+          size={0.55}
           vertexColors
           transparent
-          opacity={0.82}
+          opacity={0.92}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           sizeAttenuation
@@ -121,10 +124,11 @@ export default function StarField({
             <bufferAttribute attach="attributes-color" args={[spiralColors, 3]} />
           </bufferGeometry>
           <pointsMaterial
-            size={0.28}
+            map={starTex}
+            size={0.44}
             vertexColors
             transparent
-            opacity={0.56}
+            opacity={0.48}
             depthWrite={false}
             blending={THREE.AdditiveBlending}
             sizeAttenuation

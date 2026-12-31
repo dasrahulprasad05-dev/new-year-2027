@@ -27,6 +27,7 @@ function buildRadialRingGeometry(innerRadius, outerRadius, segments = 128) {
 export default function Planet({
   planet,
   isSelected,
+  anySelected = false,
   hasGoal,
   onSelect,
   onPositionUpdate,
@@ -232,8 +233,8 @@ export default function Planet({
           </mesh>
         ))}
 
-        {/* Crisp constant-size 3D floating label (no sub-pixel zoom flicker) */}
-        {!isSelected && (
+        {/* Crisp constant-size 3D floating label (hidden when any planet dossier is open) */}
+        {!anySelected && !isSelected && (
           <Html
             position={[0, planet.radius + 0.85, 0]}
             center
