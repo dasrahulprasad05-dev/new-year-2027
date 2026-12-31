@@ -7,6 +7,7 @@ import {
   Lock,
   Mail,
   PartyPopper,
+  Terminal,
   User,
   Volume2,
   VolumeX,
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
   { to: '/greeting', label: 'Greeting', icon: Mail },
   { to: '/celebration', label: '2027 Reveal', icon: PartyPopper },
   { to: '/story', label: 'Story', icon: BookOpen },
+  { to: '/developers', label: 'Developers', icon: Terminal },
   { to: '/about', label: 'Creator', icon: User },
 ];
 
