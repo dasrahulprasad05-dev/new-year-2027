@@ -111,14 +111,39 @@ export default function Developers() {
         }}
       />
 
+      {/* Live Cyber HUD Telemetry Corners */}
+      <div className="pointer-events-none fixed left-6 top-24 z-30 hidden space-y-1 font-mono text-[10px] tracking-[0.2em] text-emerald-400/65 lg:block">
+        <p>NODE :: ODISHA-IN-01</p>
+        <p>CIPHER :: AES-256-GCM</p>
+        <p>UPLINK :: 99.98% STABLE</p>
+      </div>
+      <div className="pointer-events-none fixed right-6 top-24 z-30 hidden space-y-1 text-right font-mono text-[10px] tracking-[0.2em] text-cyan-300/65 lg:block">
+        <p>PROTOCOL :: GALAXY-2027</p>
+        <p>ACCESS :: PUBLIC-NODE</p>
+        <p>HOST :: VERCEL // SECURE</p>
+      </div>
+
       {/* Foreground Hacker Terminal Content */}
       <div className="relative z-30 mx-auto flex min-h-screen max-w-4xl flex-col items-center justify-center px-6 pb-16 pt-28">
         <motion.div
           initial={{ opacity: 0, y: 20, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full overflow-hidden rounded-3xl border border-emerald-400/40 bg-[#020C09]/82 shadow-[0_32px_120px_rgba(0,0,0,0.9),0_0_65px_rgba(16,185,129,0.22)] backdrop-blur-xl"
+          className="relative w-full overflow-hidden rounded-3xl border border-emerald-400/45 bg-[#020C09]/78 shadow-[0_32px_120px_rgba(0,0,0,0.9),0_0_85px_rgba(16,185,129,0.28)] backdrop-blur-xl"
         >
+          {/* Neon L-corner framing brackets */}
+          <span className="pointer-events-none absolute left-2 top-2 h-5 w-5 border-l-2 border-t-2 border-emerald-300/90" />
+          <span className="pointer-events-none absolute right-2 top-2 h-5 w-5 border-r-2 border-t-2 border-cyan-300/90" />
+          <span className="pointer-events-none absolute bottom-2 left-2 h-5 w-5 border-b-2 border-l-2 border-cyan-300/90" />
+          <span className="pointer-events-none absolute bottom-2 right-2 h-5 w-5 border-b-2 border-r-2 border-emerald-300/90" />
+
+          {/* Sweeping horizontal laser scan line */}
+          <motion.div
+            animate={{ y: ['0%', '620%'] }}
+            transition={{ duration: 5.2, repeat: Infinity, ease: 'linear' }}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-emerald-400/10 to-transparent"
+          />
           {/* Terminal Window Chrome */}
           <div className="flex items-center justify-between border-b border-emerald-400/25 bg-emerald-950/45 px-5 py-3">
             <div className="flex items-center gap-2">

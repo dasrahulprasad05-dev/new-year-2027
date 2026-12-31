@@ -121,13 +121,6 @@ export default function About() {
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                to="/story"
-                className="btn-gold flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 font-hud text-[11px] font-semibold tracking-[0.18em]"
-              >
-                <ArrowDown className="h-4 w-4 -rotate-90" />
-                <span>READ ALL 20 CHAPTERS</span>
-              </Link>
               <a
                 href="https://github.com/dasrahulprasad05-dev/new-year-2027"
                 target="_blank"
