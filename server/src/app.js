@@ -57,6 +57,16 @@ function generateStarCoords() {
   };
 }
 
+// Root Welcome
+app.get('/', (_req, res) => {
+  res.json({
+    service: 'GALAXY 2027 API',
+    status: 'online',
+    health: '/api/health',
+    endpoints: ['/api/health', '/api/wishes', '/api/capsules', '/api/greetings', '/api/goals'],
+  });
+});
+
 // Health & Stats
 app.get('/api/health', async (_req, res) => {
   const db = await readDb();
