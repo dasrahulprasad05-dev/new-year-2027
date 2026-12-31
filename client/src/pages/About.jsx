@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import TimeTravelScene, { TIME_ERAS } from '../scenes/TimeTravelScene';
-import StoryDeck from '../components/about/StoryDeck';
 import { cosmicAudio } from '../utils/audio';
 
 const STACK = [
@@ -95,7 +94,7 @@ export default function About() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip bg-[#03030A] pt-28">
+    <div className="relative min-h-screen w-full overflow-x-clip bg-[#03030A] pb-24 pt-28">
       <div
         className="pointer-events-none fixed inset-0 z-0"
         style={{
@@ -122,16 +121,13 @@ export default function About() {
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  document.getElementById('rahul-story')?.scrollIntoView({ behavior: 'smooth' })
-                }
+              <Link
+                to="/story"
                 className="btn-gold flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 font-hud text-[11px] font-semibold tracking-[0.18em]"
               >
-                <ArrowDown className="h-4 w-4" />
-                <span>READ MY 10 CHAPTERS</span>
-              </button>
+                <ArrowDown className="h-4 w-4 -rotate-90" />
+                <span>READ ALL 20 CHAPTERS</span>
+              </Link>
               <a
                 href="https://github.com/dasrahulprasad05-dev/new-year-2027"
                 target="_blank"
@@ -332,11 +328,6 @@ export default function About() {
             ))}
           </div>
         </div>
-      </div>
-
-      {/* Full-Viewport Pinned GSAP ScrollTrigger 10-Card 3D Story Ribbon */}
-      <div className="mt-20">
-        <StoryDeck />
       </div>
     </div>
   );

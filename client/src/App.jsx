@@ -9,6 +9,7 @@ import Wish from './pages/Wish';
 import TimeCapsule from './pages/TimeCapsule';
 import Greeting from './pages/Greeting';
 import Celebration from './pages/Celebration';
+import Story from './pages/Story';
 import About from './pages/About';
 
 function AnimatedRoutes() {
@@ -22,6 +23,7 @@ function AnimatedRoutes() {
         <Route path="/capsule" element={<TimeCapsule />} />
         <Route path="/greeting" element={<Greeting />} />
         <Route path="/celebration" element={<Celebration />} />
+        <Route path="/story" element={<Story />} />
         <Route path="/about" element={<About />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

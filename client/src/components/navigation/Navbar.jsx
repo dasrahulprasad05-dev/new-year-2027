@@ -3,6 +3,7 @@ import { NavLink, Link } from 'react-router-dom';
 import {
   Compass,
   Sparkles,
+  BookOpen,
   Lock,
   Mail,
   PartyPopper,
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { to: '/capsule', label: 'Capsule', icon: Lock },
   { to: '/greeting', label: 'Greeting', icon: Mail },
   { to: '/celebration', label: '2027 Reveal', icon: PartyPopper },
+  { to: '/story', label: 'Story', icon: BookOpen },
   { to: '/about', label: 'Creator', icon: User },
 ];
 
