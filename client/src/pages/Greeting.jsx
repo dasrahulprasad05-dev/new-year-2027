@@ -6,6 +6,12 @@ import { GREETING_THEMES, downloadGreetingCard } from '../utils/cardCanvas';
 import { saveGreetingRecord } from '../services/api';
 import { cosmicAudio } from '../utils/audio';
 import IndianCardArt from '../components/greeting/IndianCardArt';
+import {
+  TempleCardArt,
+  IndiaGateCardArt,
+  TirangaCardArt,
+  Year2027CardArt,
+} from '../components/greeting/CardArtCollection';
 
 const TEMPLATES = [
   'Wishing you and your family a joyous, prosperous, and blessed New Year 2027 filled with peace, health, and warm celebrations.',
@@ -28,6 +34,43 @@ export default function Greeting() {
 
   const theme = GREETING_THEMES[themeKey] || GREETING_THEMES.utsav;
   const isIndian = theme.style === 'indian';
+
+  const cardCopy = {
+    indian: {
+      badge: 'सुस्वागतम · WELCOME 2027',
+      blessing: 'May 2027 bring auspicious beginnings, health & prosperity.',
+      footer: 'SHUBH NAV VARSH 2027 · GALAXY 2027',
+    },
+    temple: {
+      badge: 'SHUBH NAV VARSH · BLESSED 2027',
+      blessing: 'May divine grace illuminate your home with peace & abundance.',
+      footer: 'SACRED TEMPLE EDITION · GALAXY 2027',
+    },
+    indiagate: {
+      badge: 'NEW DELHI · CELEBRATING 2027',
+      blessing: 'From the heart of India — cheers to a bold & bright 2027.',
+      footer: 'INDIA GATE EDITION · GALAXY 2027',
+    },
+    tiranga: {
+      badge: 'PROUD INDIA · HAPPY NEW YEAR 2027',
+      blessing: 'Unity, peace & bright new horizons across our nation in 2027.',
+      footer: 'TIRANGA EDITION · JAI HIND',
+    },
+    year2027: {
+      badge: 'GRAND CELEBRATION · WELCOME 2027',
+      blessing: 'A bold new chapter begins beneath the midnight fireworks.',
+      footer: '2027 SIGNATURE EDITION · GALAXY 2027',
+    },
+    cosmic: {
+      badge: 'GALAXY 2027 · NEW YEAR TRANSMISSION',
+      blessing: 'May 2027 unfold beyond every horizon you imagine.',
+      footer: 'EXPLORE THE UNIVERSE · DISCOVER YOUR POSSIBILITIES · BEGIN AGAIN',
+    },
+  }[theme.style] || {
+    badge: 'GALAXY 2027 · NEW YEAR TRANSMISSION',
+    blessing: 'May 2027 unfold beyond every horizon you imagine.',
+    footer: 'GALAXY 2027',
+  };
 
   useEffect(() => {
     if (isIncoming) {
@@ -255,14 +298,19 @@ export default function Greeting() {
                   className="pointer-events-none absolute inset-4 rounded-2xl border opacity-45"
                   style={{ borderColor: theme.border }}
                 />
-                {/* Traditional Indian Festive Artwork (Banana Trees, Toran Garland, Flowers, Diyas, Mandala) */}
-                {isIndian ? (
+                {/* Custom Illustrated Backdrops for Each Card Design */}
+                {theme.style === 'indian' && (
                   <IndianCardArt
                     accent={theme.accent}
                     secondary={theme.secondary}
                     leaf={theme.leaf}
                   />
-                ) : (
+                )}
+                {theme.style === 'temple' && <TempleCardArt accent={theme.accent} />}
+                {theme.style === 'indiagate' && <IndiaGateCardArt accent={theme.accent} />}
+                {theme.style === 'tiranga' && <TirangaCardArt />}
+                {theme.style === 'year2027' && <Year2027CardArt accent={theme.accent} />}
+                {theme.style === 'cosmic' && (
                   <div
                     className="pointer-events-none absolute -right-14 top-8 h-28 w-72 -rotate-12 rounded-full border opacity-25"
                     style={{ borderColor: theme.accent }}
@@ -271,29 +319,29 @@ export default function Greeting() {
 
                 <div
                   className={`relative z-10 flex h-full flex-col items-center justify-between text-center ${
-                    isIndian ? 'px-16 pb-6 pt-16' : 'py-3'
+                    isIndian
+                      ? 'px-16 pb-6 pt-16'
+                      : theme.style === 'tiranga'
+                      ? 'px-12 py-16'
+                      : 'px-10 py-6'
                   }`}
                 >
                   <div
                     className={`flex items-center gap-2 ${
-                      isIndian
-                        ? 'font-display text-xs font-semibold tracking-[0.26em]'
-                        : 'font-hud text-[10px] tracking-[0.34em]'
+                      theme.style === 'cosmic'
+                        ? 'font-hud text-[10px] tracking-[0.34em]'
+                        : 'font-display text-xs font-semibold tracking-[0.26em]'
                     }`}
                     style={{ color: theme.accent }}
                   >
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span>
-                      {isIndian
-                        ? 'सुस्वागतम · WELCOME 2027'
-                        : 'GALAXY 2027 · NEW YEAR TRANSMISSION'}
-                    </span>
+                    <span>{cardCopy.badge}</span>
                     <Sparkles className="h-3.5 w-3.5" />
                   </div>
 
                   <div>
                     <h3
-                      className={`font-display font-bold tracking-tight ${
+                      className={`font-display font-bold tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] ${
                         isIndian ? 'text-3xl md:text-4xl' : 'text-4xl md:text-5xl'
                       }`}
                       style={{ color: theme.text }}
@@ -301,15 +349,13 @@ export default function Greeting() {
                       Happy New Year, {recipient.trim() || 'Friend'}
                     </h3>
                     <p
-                      className="mt-2 font-serif-editorial text-xl italic opacity-95"
+                      className="mt-2 font-serif-editorial text-xl italic opacity-95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
                       style={{ color: theme.accent }}
                     >
-                      {isIndian
-                        ? 'May 2027 bring auspicious beginnings, health & prosperity.'
-                        : 'May 2027 unfold beyond every horizon you imagine.'}
+                      {cardCopy.blessing}
                     </p>
                     <p
-                      className={`mx-auto mt-4 font-light leading-relaxed text-[#FFF8E7]/92 ${
+                      className={`mx-auto mt-4 font-light leading-relaxed text-[#FFF8E7]/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)] ${
                         isIndian ? 'max-w-md text-sm md:text-[15px]' : 'max-w-lg text-base'
                       }`}
                     >
@@ -319,17 +365,13 @@ export default function Greeting() {
 
                   <div>
                     <p
-                      className="font-display text-sm font-semibold tracking-wide"
+                      className="font-display text-sm font-semibold tracking-wide drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]"
                       style={{ color: theme.accent }}
                     >
-                      {isIndian
-                        ? `With warm blessings & joy — ${sender.trim() || 'Your Well-Wisher'}`
-                        : `With stardust & warmth — ${sender.trim() || 'A Stargazer'}`}
+                      With warm wishes & joy — {sender.trim() || 'Your Well-Wisher'}
                     </p>
-                    <p className="mt-1 font-hud text-[8px] tracking-[0.28em] text-white/50">
-                      {isIndian
-                        ? 'SHUBH NAV VARSH 2027 · GALAXY 2027'
-                        : 'EXPLORE THE UNIVERSE · DISCOVER YOUR POSSIBILITIES · BEGIN AGAIN'}
+                    <p className="mt-1 font-hud text-[8px] tracking-[0.28em] text-white/60">
+                      {cardCopy.footer}
                     </p>
                   </div>
                 </div>

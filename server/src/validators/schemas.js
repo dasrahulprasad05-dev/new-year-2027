@@ -56,7 +56,9 @@ export const unlockCapsuleSchema = z.object({
 export const createGreetingSchema = z.object({
   sender: z.string().trim().min(1).max(40),
   recipient: z.string().trim().min(1).max(40),
-  theme: z.enum(['utsav', 'kalyani', 'supernova', 'aurora', 'rose', 'prism']).default('utsav'),
+  theme: z
+    .enum(['utsav', 'kalyani', 'temple', 'indiagate', 'tiranga', 'year2027', 'supernova', 'aurora', 'rose', 'prism'])
+    .default('utsav'),
   message: z.string().trim().min(5).max(320),
 });
 

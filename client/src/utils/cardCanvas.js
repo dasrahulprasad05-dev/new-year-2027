@@ -27,6 +27,50 @@ export const GREETING_THEMES = {
     border: 'rgba(250, 204, 21, 0.62)',
     text: '#FEFCE8',
   },
+  temple: {
+    label: 'Sacred Temple',
+    style: 'temple',
+    bg1: '#230709',
+    bg2: '#5C1B0B',
+    glow1: 'rgba(251, 146, 60, 0.34)',
+    glow2: 'rgba(245, 199, 107, 0.26)',
+    accent: '#F5C76B',
+    border: 'rgba(245, 199, 107, 0.62)',
+    text: '#FFF8E7',
+  },
+  indiagate: {
+    label: 'India Gate',
+    style: 'indiagate',
+    bg1: '#110A22',
+    bg2: '#4A1F14',
+    glow1: 'rgba(249, 115, 22, 0.32)',
+    glow2: 'rgba(245, 199, 107, 0.28)',
+    accent: '#F5C76B',
+    border: 'rgba(245, 199, 107, 0.58)',
+    text: '#FFF8E7',
+  },
+  tiranga: {
+    label: 'Tiranga Pride',
+    style: 'tiranga',
+    bg1: '#0B132B',
+    bg2: '#1C2541',
+    glow1: 'rgba(255, 153, 51, 0.25)',
+    glow2: 'rgba(19, 136, 8, 0.25)',
+    accent: '#FF9933',
+    border: 'rgba(255, 255, 255, 0.55)',
+    text: '#FFFFFF',
+  },
+  year2027: {
+    label: 'Grand 2027',
+    style: 'year2027',
+    bg1: '#04040C',
+    bg2: '#181030',
+    glow1: 'rgba(245, 199, 107, 0.35)',
+    glow2: 'rgba(34, 211, 238, 0.28)',
+    accent: '#F5C76B',
+    border: 'rgba(245, 199, 107, 0.58)',
+    text: '#FFFBEB',
+  },
   supernova: {
     label: 'Supernova Gold',
     style: 'cosmic',
@@ -336,6 +380,182 @@ function drawIndianBackdrop(ctx, w, h, theme) {
   drawFlower(ctx, 600, h - 38, 12, '#F43F5E', '#FDE047');
 }
 
+function drawFireworkVector(ctx, cx, cy, r, color, rays = 16) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+  for (let i = 0; i < rays; i++) {
+    const a = (i / rays) * Math.PI * 2;
+    const len = i % 2 === 0 ? r : r * 0.66;
+    ctx.lineWidth = i % 2 === 0 ? 2.4 : 1.4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 8, Math.sin(a) * 8);
+    ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawTempleBackdrop(ctx, w, h, theme) {
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, theme.bg1);
+  bg.addColorStop(1, theme.bg2);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+  const sun = ctx.createRadialGradient(w / 2, h * 0.62, 10, w / 2, h * 0.62, 340);
+  sun.addColorStop(0, 'rgba(253,230,138,0.45)');
+  sun.addColorStop(0.55, 'rgba(234,88,12,0.18)');
+  sun.addColorStop(1, 'transparent');
+  ctx.fillStyle = sun; ctx.fillRect(0, 0, w, h);
+
+  // Shikhara silhouette
+  ctx.save();
+  ctx.fillStyle = '#2A0B0E';
+  ctx.strokeStyle = 'rgba(245,199,107,0.45)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(445, h); ctx.lineTo(458, 555); ctx.lineTo(505, 515);
+  ctx.lineTo(535, 460); ctx.lineTo(575, 405); ctx.lineTo(600, 315);
+  ctx.lineTo(625, 405); ctx.lineTo(665, 460); ctx.lineTo(695, 515);
+  ctx.lineTo(742, 555); ctx.lineTo(755, h); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = theme.accent;
+  ctx.beginPath(); ctx.arc(600, 304, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Carved pillars
+  [54, w - 54].forEach((px) => {
+    ctx.fillStyle = '#23080B';
+    ctx.strokeStyle = 'rgba(245,199,107,0.55)';
+    ctx.lineWidth = 2;
+    ctx.fillRect(px - 28, 28, 56, h - 28);
+    ctx.strokeRect(px - 28, 28, 56, h - 28);
+  });
+
+  // Brass hanging bells
+  [180, 280, w - 280, w - 180].forEach((bx, i) => {
+    const len = i % 2 === 0 ? 96 : 66;
+    ctx.strokeStyle = theme.accent; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(bx, 22); ctx.lineTo(bx, 22 + len); ctx.stroke();
+    ctx.fillStyle = theme.accent;
+    ctx.beginPath();
+    ctx.moveTo(bx - 20, 52 + len);
+    ctx.quadraticCurveTo(bx, 18 + len, bx + 20, 52 + len);
+    ctx.closePath(); ctx.fill();
+  });
+
+  drawDiya(ctx, 195, h - 52, theme.accent);
+  drawDiya(ctx, w - 195, h - 52, theme.accent);
+  ctx.strokeStyle = theme.border; ctx.lineWidth = 2.5;
+  ctx.strokeRect(24, 24, w - 48, h - 48);
+}
+
+function drawIndiaGateBackdrop(ctx, w, h, theme) {
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, theme.bg1);
+  bg.addColorStop(1, theme.bg2);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+  // Fireworks in sky
+  drawFireworkVector(ctx, 230, 170, 58, '#F5C76B');
+  drawFireworkVector(ctx, 970, 155, 62, '#22D3EE');
+  drawFireworkVector(ctx, 175, 310, 38, '#FB923C');
+  drawFireworkVector(ctx, 1030, 300, 40, '#F472B6');
+
+  // India Gate silhouette
+  ctx.save();
+  ctx.translate(w / 2, h);
+  ctx.globalAlpha = 0.36;
+  ctx.fillStyle = '#C98A54';
+  ctx.fillRect(-162, -415, 324, 26);
+  ctx.fillRect(-124, -444, 248, 28);
+  ctx.fillRect(-84, -464, 168, 20);
+  ctx.fillStyle = '#D99E6A';
+  ctx.beginPath();
+  ctx.moveTo(-158, 0); ctx.lineTo(-158, -388); ctx.lineTo(158, -388); ctx.lineTo(158, 0);
+  ctx.lineTo(74, 0); ctx.lineTo(74, -195);
+  ctx.arc(0, -195, 74, 0, Math.PI, true);
+  ctx.lineTo(-74, 0); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = theme.border; ctx.lineWidth = 2.5;
+  ctx.strokeRect(24, 24, w - 48, h - 48);
+}
+
+function drawTirangaBackdrop(ctx, w, h) {
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#0B132B');
+  bg.addColorStop(1, '#1C2541');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+  // Top tricolor wave
+  const topWave = (yOff, col) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, 118 + yOff);
+    ctx.quadraticCurveTo(860, 185 + yOff, 600, 108 + yOff);
+    ctx.quadraticCurveTo(300, 32 + yOff, 0, 112 + yOff);
+    ctx.closePath(); ctx.fill();
+  };
+  topWave(38, '#138808');
+  topWave(18, '#FFFFFF');
+  topWave(0, '#FF9933');
+
+  // Bottom tricolor wave
+  const botWave = (yOff, col) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(0, h); ctx.lineTo(w, h); ctx.lineTo(w, 550 - yOff);
+    ctx.quadraticCurveTo(880, 625 - yOff, 600, 560 - yOff);
+    ctx.quadraticCurveTo(300, 490 - yOff, 0, 552 - yOff);
+    ctx.closePath(); ctx.fill();
+  };
+  botWave(34, '#FF9933');
+  botWave(17, '#FFFFFF');
+  botWave(0, '#138808');
+
+  // Ashoka Chakra watermark
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.globalAlpha = 0.16;
+  ctx.strokeStyle = '#3B82F6';
+  ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.arc(0, 0, 165, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 3.6;
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(a) * 165, Math.sin(a) * 165); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function draw2027Backdrop(ctx, w, h, theme) {
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, theme.bg1);
+  bg.addColorStop(1, theme.bg2);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.strokeStyle = theme.accent;
+  ctx.globalAlpha = 0.16;
+  ctx.lineWidth = 3;
+  ctx.font = '800 315px "Space Grotesk", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.strokeText('2027', w / 2, 435);
+  ctx.restore();
+
+  drawFireworkVector(ctx, 180, 150, 72, '#F5C76B', 18);
+  drawFireworkVector(ctx, 1020, 148, 76, '#22D3EE', 18);
+  drawFireworkVector(ctx, 200, 520, 56, '#F472B6', 16);
+  drawFireworkVector(ctx, 1005, 520, 62, '#A78BFA', 16);
+
+  ctx.strokeStyle = theme.border; ctx.lineWidth = 2.5;
+  ctx.strokeRect(24, 24, w - 48, h - 48);
+}
+
 export function downloadGreetingCard({ sender, recipient, message, themeKey = 'utsav' }) {
   const theme = GREETING_THEMES[themeKey] || GREETING_THEMES.utsav;
   const isIndian = theme.style === 'indian';
@@ -344,46 +564,64 @@ export function downloadGreetingCard({ sender, recipient, message, themeKey = 'u
   canvas.height = 675;
   const ctx = canvas.getContext('2d');
 
-  if (isIndian) {
+  if (theme.style === 'indian') {
     drawIndianBackdrop(ctx, 1200, 675, theme);
+  } else if (theme.style === 'temple') {
+    drawTempleBackdrop(ctx, 1200, 675, theme);
+  } else if (theme.style === 'indiagate') {
+    drawIndiaGateBackdrop(ctx, 1200, 675, theme);
+  } else if (theme.style === 'tiranga') {
+    drawTirangaBackdrop(ctx, 1200, 675, theme);
+  } else if (theme.style === 'year2027') {
+    draw2027Backdrop(ctx, 1200, 675, theme);
   } else {
     drawCosmicBackdrop(ctx, 1200, 675, theme);
   }
 
+  const badgeText =
+    theme.style === 'indian'
+      ? '✦  सुस्वागतम  ·  WELCOME 2027  ✦'
+      : theme.style === 'temple'
+      ? '✦  SHUBH NAV VARSH  ·  BLESSED 2027  ✦'
+      : theme.style === 'indiagate'
+      ? '✦  NEW DELHI  ·  CELEBRATING 2027  ✦'
+      : theme.style === 'tiranga'
+      ? '✦  PROUD INDIA  ·  HAPPY NEW YEAR 2027  ✦'
+      : theme.style === 'year2027'
+      ? '✦  GRAND CELEBRATION  ·  WELCOME 2027  ✦'
+      : '✦   GALAXY 2027 · NEW YEAR TRANSMISSION   ✦';
+
+  const blessingText =
+    theme.style === 'indian' || theme.style === 'temple'
+      ? 'May 2027 bring auspicious beginnings, health & prosperity.'
+      : theme.style === 'tiranga'
+      ? 'Unity, peace & bright new horizons across our nation in 2027.'
+      : theme.style === 'indiagate'
+      ? 'From the heart of India — cheers to a bold & bright 2027.'
+      : 'May 2027 unfold beyond every horizon you imagine.';
+
   // Header badge
-  ctx.font = isIndian ? '600 20px "Space Grotesk", sans-serif' : '600 18px Orbitron, sans-serif';
+  ctx.font = '600 19px "Space Grotesk", sans-serif';
   ctx.fillStyle = theme.accent;
   ctx.textAlign = 'center';
-  ctx.fillText(
-    isIndian
-      ? '✦  सुस्वागतम  ·  WELCOME 2027  ✦'
-      : '✦   GALAXY 2027 · NEW YEAR TRANSMISSION   ✦',
-    600,
-    isIndian ? 168 : 108
-  );
+  ctx.fillText(badgeText, 600, isIndian ? 168 : theme.style === 'tiranga' ? 195 : 120);
 
   // Recipient heading
   ctx.font = '700 54px "Space Grotesk", sans-serif';
   ctx.fillStyle = theme.text;
-  ctx.fillText(`Happy New Year, ${recipient || 'Friend'}`, 600, isIndian ? 248 : 200);
+  ctx.fillText(`Happy New Year, ${recipient || 'Friend'}`, 600, isIndian ? 248 : 265);
 
   // Year blessing line
   ctx.font = 'italic 30px Georgia, serif';
   ctx.fillStyle = theme.accent;
-  ctx.fillText(
-    isIndian
-      ? 'May 2027 bring auspicious beginnings, health & prosperity.'
-      : 'May 2027 unfold beyond every horizon you imagine.',
-    600,
-    isIndian ? 298 : 250
-  );
+  ctx.fillText(blessingText, 600, isIndian ? 298 : 316);
 
   // Message
   ctx.font = '400 26px Inter, sans-serif';
   ctx.fillStyle = 'rgba(255, 248, 231, 0.94)';
-  const lines = wrapText(ctx, `“${message}”`, isIndian ? 720 : 860);
-  const startY = isIndian ? 368 : 335;
-  lines.slice(0, 5).forEach((ln, idx) => {
+  const lines = wrapText(ctx, `“${message}”`, isIndian ? 720 : 840);
+  const startY = isIndian ? 368 : 385;
+  lines.slice(0, 4).forEach((ln, idx) => {
     ctx.fillText(ln, 600, startY + idx * 40);
   });
 
@@ -391,21 +629,9 @@ export function downloadGreetingCard({ sender, recipient, message, themeKey = 'u
   ctx.font = '600 22px "Space Grotesk", sans-serif';
   ctx.fillStyle = theme.accent;
   ctx.fillText(
-    isIndian
-      ? `With warm blessings & joy — ${sender || 'Your Well-Wisher'}`
-      : `With stardust & warmth — ${sender || 'A Stargazer'}`,
+    `With warm wishes & joy — ${sender || 'Your Well-Wisher'}`,
     600,
-    isIndian ? 560 : 570
-  );
-
-  ctx.font = '500 13px Orbitron, sans-serif';
-  ctx.fillStyle = 'rgba(255, 248, 231, 0.5)';
-  ctx.fillText(
-    isIndian
-      ? 'SHUBH NAV VARSH 2027 · GALAXY 2027'
-      : 'EXPLORE THE UNIVERSE · DISCOVER YOUR POSSIBILITIES · BEGIN AGAIN',
-    600,
-    isIndian ? 595 : 610
+    isIndian ? 560 : theme.style === 'tiranga' ? 500 : 570
   );
 
   downloadCanvas(canvas, `galaxy-2027-greeting-${(recipient || 'friend').toLowerCase().replace(/\s+/g, '-')}.png`);
