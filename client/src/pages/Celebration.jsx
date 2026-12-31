@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import gsap from 'gsap';
 import { Flame, Sparkles, Volume2, VolumeX, RotateCcw } from 'lucide-react';
 import { getCountdownTo2027, formatKolkataNow, pad2 } from '../utils/time';
 import { cosmicAudio } from '../utils/audio';
@@ -16,6 +17,195 @@ const FIREWORK_PALETTES = [
   ['#FB7185', '#FDE047', '#FFFFFF'],
 ];
 
+function YearOdometerReveal({ replayKey, onLockSeven }) {
+  const containerRef = useRef(null);
+  const sixRef = useRef(null);
+  const sevenRef = useRef(null);
+  const flashRef = useRef(null);
+  const eyebrowRef = useRef(null);
+  const taglineRef = useRef(null);
+  const controlsRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.set(sixRef.current, { yPercent: 0, opacity: 1, scale: 1 });
+      gsap.set(sevenRef.current, { yPercent: 125, opacity: 0, scale: 0.85 });
+      gsap.set(flashRef.current, { opacity: 0, scale: 0.4 });
+      gsap.set([eyebrowRef.current, taglineRef.current, controlsRef.current], {
+        opacity: 0,
+        y: 22,
+      });
+
+      const tl = gsap.timeline();
+
+      // Dramatic entrance of 2026
+      tl.fromTo(
+        containerRef.current,
+        { opacity: 0, scale: 0.9 },
+        { opacity: 1, scale: 1, duration: 0.55, ease: 'power3.out' }
+      )
+        // Hold breath on 2026 briefly
+        .to({}, { duration: 0.55 })
+        // 6 glides upward out of frame
+        .to(
+          sixRef.current,
+          {
+            yPercent: -125,
+            opacity: 0,
+            scale: 0.82,
+            rotation: -6,
+            duration: 1.05,
+            ease: 'power3.inOut',
+          },
+          'flip'
+        )
+        // 7 rises gracefully from below & locks in with golden bounce
+        .to(
+          sevenRef.current,
+          {
+            yPercent: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 1.15,
+            ease: 'back.out(1.35)',
+            onStart: () => {
+              if (onLockSeven) onLockSeven();
+            },
+          },
+          'flip+=0.08'
+        )
+        // Golden nova flash behind the 7 when it locks in
+        .to(
+          flashRef.current,
+          { opacity: 0.95, scale: 1.65, duration: 0.38, ease: 'power2.out' },
+          'flip+=0.55'
+        )
+        .to(
+          flashRef.current,
+          { opacity: 0, scale: 2.35, duration: 0.85, ease: 'power2.out' },
+          'flip+=0.93'
+        )
+        // Reveal eyebrow, poetic tagline, and buttons
+        .to(eyebrowRef.current, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 'flip+=0.7')
+        .to(taglineRef.current, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 'flip+=0.85')
+        .to(controlsRef.current, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 'flip+=1.0');
+    });
+
+    return () => ctx.revert();
+  }, [replayKey]);
+
+  return { containerRef, sixRef, sevenRef, flashRef, eyebrowRef, taglineRef, controlsRef };
+}
+
+function Revealed2027Stage({
+  replayKey,
+  finaleActive,
+  reached,
+  onTriggerFinale,
+  onReplayFlip,
+  onBack,
+  onLockSeven,
+}) {
+  const { containerRef, sixRef, sevenRef, flashRef, eyebrowRef, taglineRef, controlsRef } =
+    YearOdometerReveal({ replayKey, onLockSeven });
+
+  return (
+    <div ref={containerRef} className="relative flex flex-col items-center">
+      <span
+        ref={eyebrowRef}
+        className="font-hud text-xs tracking-[0.42em] text-[#F5C76B] drop-shadow-[0_0_20px_rgba(245,199,107,0.65)]"
+      >
+        ✦ WELCOME TO A NEW BEGINNING ✦
+      </span>
+
+      {/* Monumental GSAP 2026 -> 2027 Odometer */}
+      <div className="relative mt-3 flex items-center justify-center font-display text-[7rem] font-bold leading-none tracking-[-0.04em] md:text-[12.5rem]">
+        {/* Radial flash behind digit slot */}
+        <div
+          ref={flashRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[-0.1em] top-1/2 h-[1.4em] w-[1.4em] -translate-y-1/2 rounded-full blur-2xl"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255,250,214,0.95) 0%, rgba(245,199,107,0.75) 38%, rgba(139,92,246,0.35) 68%, transparent 100%)',
+          }}
+        />
+
+        <span className="text-gradient-stellar drop-shadow-[0_0_65px_rgba(139,92,246,0.35)]">
+          202
+        </span>
+
+        {/* Masked Flip Slot: 6 exits upward, 7 rises from downward */}
+        <span className="relative inline-block h-[1.08em] w-[0.68em] overflow-hidden align-top">
+          <span
+            ref={sixRef}
+            className="absolute inset-0 flex items-center justify-center text-[#CBD5E1]/90"
+          >
+            6
+          </span>
+          <span
+            ref={sevenRef}
+            className="absolute inset-0 flex items-center justify-center text-gradient-gold drop-shadow-[0_0_65px_rgba(245,199,107,0.65)]"
+          >
+            7
+          </span>
+        </span>
+      </div>
+
+      <p
+        ref={taglineRef}
+        className="mt-3 font-serif-editorial text-3xl italic text-white/95 md:text-4xl"
+      >
+        Happy New Year — May your universe shine brighter than ever before.
+      </p>
+
+      <div
+        ref={controlsRef}
+        className="pointer-events-auto mt-9 flex flex-wrap items-center justify-center gap-4"
+      >
+        <button
+          type="button"
+          disabled={finaleActive}
+          onClick={(e) => {
+            e.stopPropagation();
+            onTriggerFinale();
+          }}
+          className="btn-cosmic flex cursor-pointer items-center gap-2.5 rounded-full px-8 py-4 font-hud text-xs font-semibold tracking-[0.22em] text-white disabled:opacity-60"
+        >
+          <Flame className="h-4 w-4" />
+          <span>{finaleActive ? 'FINALE LAUNCHING...' : 'GRAND FINALE BARRAGE'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onReplayFlip();
+          }}
+          className="btn-ghost-glass flex cursor-pointer items-center gap-2 rounded-full px-6 py-4 text-xs text-[#F5C76B]"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          <span>Replay 6 → 7</span>
+        </button>
+
+        {!reached && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onBack();
+            }}
+            className="btn-ghost-glass flex cursor-pointer items-center gap-2 rounded-full px-6 py-4 text-xs text-[#CBD5E1]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Back to Countdown</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Celebration() {
   const canvasRef = useRef(null);
   const rocketsRef = useRef([]);
@@ -26,6 +216,7 @@ export default function Celebration() {
   const [countdown, setCountdown] = useState(() => getCountdownTo2027());
   const [istClock, setIstClock] = useState(() => formatKolkataNow());
   const [revealed, setRevealed] = useState(() => getCountdownTo2027().reached);
+  const [replayKey, setReplayKey] = useState(0);
   const [finaleActive, setFinaleActive] = useState(false);
 
   const spawnBurst = useCallback((x, y, style = 'sphere') => {
@@ -249,11 +440,8 @@ export default function Celebration() {
     };
   }, [launchRocket, spawnBurst, revealed]);
 
-  const triggerFinale = () => {
-    if (!soundEnabled) toggleSound();
-    setRevealed(true);
+  const launchBarrage = useCallback(() => {
     setFinaleActive(true);
-    cosmicAudio.playWishChime();
     let count = 0;
     if (finaleTimerRef.current) clearInterval(finaleTimerRef.current);
     finaleTimerRef.current = setInterval(() => {
@@ -266,7 +454,34 @@ export default function Celebration() {
         setFinaleActive(false);
       }
     }, 180);
+  }, [launchRocket]);
+
+  const triggerFinale = () => {
+    if (!soundEnabled) toggleSound();
+    if (!revealed) {
+      setRevealed(true);
+      setReplayKey((k) => k + 1);
+    } else {
+      cosmicAudio.playWishChime();
+      launchBarrage();
+    }
   };
+
+  const handleReplayFlip = () => {
+    if (!soundEnabled) toggleSound();
+    setReplayKey((k) => k + 1);
+  };
+
+  const handleLockSeven = useCallback(() => {
+    cosmicAudio.playWishChime();
+    // Fire synchronized center fireworks right as the 7 locks in!
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    launchRocket(w * 0.5, h * 0.25);
+    setTimeout(() => launchRocket(w * 0.3, h * 0.22), 140);
+    setTimeout(() => launchRocket(w * 0.7, h * 0.22), 140);
+    setTimeout(() => launchBarrage(), 420);
+  }, [launchRocket, launchBarrage]);
 
   const handleCanvasClick = (e) => {
     launchRocket(e.clientX, e.clientY);
@@ -362,51 +577,21 @@ export default function Celebration() {
             </motion.div>
           ) : (
             <motion.div
-              key="revealed"
-              initial={{ opacity: 0, scale: 0.8, filter: 'blur(12px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              key={`revealed-${replayKey}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               className="flex flex-col items-center"
             >
-              <span className="font-hud text-xs tracking-[0.42em] text-[#F5C76B] drop-shadow-[0_0_20px_rgba(245,199,107,0.6)]">
-                ✦ WELCOME TO A NEW BEGINNING ✦
-              </span>
-              <h1 className="mt-2 font-display text-[7.5rem] font-bold leading-none tracking-[-0.04em] md:text-[12rem]">
-                <span className="text-gradient-stellar drop-shadow-[0_0_80px_rgba(245,199,107,0.42)]">
-                  2027
-                </span>
-              </h1>
-              <p className="mt-2 font-serif-editorial text-3xl italic text-white/95 md:text-4xl">
-                Happy New Year — May your universe shine brighter than ever before.
-              </p>
-
-              <div className="pointer-events-auto mt-9 flex flex-wrap items-center justify-center gap-4">
-                <button
-                  type="button"
-                  disabled={finaleActive}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    triggerFinale();
-                  }}
-                  className="btn-cosmic flex cursor-pointer items-center gap-2.5 rounded-full px-8 py-4 font-hud text-xs font-semibold tracking-[0.22em] text-white disabled:opacity-60"
-                >
-                  <Flame className="h-4 w-4" />
-                  <span>{finaleActive ? 'FINALE LAUNCHING...' : 'GRAND FINALE BARRAGE'}</span>
-                </button>
-                {!countdown.reached && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setRevealed(false);
-                    }}
-                    className="btn-ghost-glass flex cursor-pointer items-center gap-2 rounded-full px-6 py-4 text-xs text-[#CBD5E1]"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Back to Countdown</span>
-                  </button>
-                )}
-              </div>
+              <Revealed2027Stage
+                replayKey={replayKey}
+                finaleActive={finaleActive}
+                reached={countdown.reached}
+                onTriggerFinale={triggerFinale}
+                onReplayFlip={handleReplayFlip}
+                onBack={() => setRevealed(false)}
+                onLockSeven={handleLockSeven}
+              />
             </motion.div>
           )}
         </AnimatePresence>
