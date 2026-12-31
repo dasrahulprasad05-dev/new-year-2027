@@ -138,7 +138,7 @@ export default function Greeting() {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
         <div className="mb-10">
           <span className="font-hud text-[10px] tracking-[0.32em]" style={{ color: theme.accent }}>
             SECTOR 06 · COSMIC TRANSMISSIONS
@@ -278,7 +278,7 @@ export default function Greeting() {
                 onMouseLeave={() => setTilt({ x: 0, y: 0 })}
                 animate={{ rotateX: tilt.x, rotateY: tilt.y }}
                 transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-                className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl p-10 shadow-[0_36px_120px_rgba(0,0,0,0.8)]"
+                className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl p-4 shadow-[0_36px_120px_rgba(0,0,0,0.8)] sm:rounded-3xl sm:p-10"
                 style={{
                   background: `linear-gradient(135deg, ${theme.bg1} 0%, ${theme.bg2} 100%)`,
                   border: `1.5px solid ${theme.border}`,
@@ -320,10 +320,10 @@ export default function Greeting() {
                 <div
                   className={`relative z-10 flex h-full flex-col items-center justify-between text-center ${
                     isIndian
-                      ? 'px-16 pb-6 pt-16'
+                      ? 'px-8 pb-3 pt-10 sm:px-16 sm:pb-6 sm:pt-16'
                       : theme.style === 'tiranga'
-                      ? 'px-12 py-16'
-                      : 'px-10 py-6'
+                      ? 'px-6 py-8 sm:px-12 sm:py-16'
+                      : 'px-4 py-3 sm:px-10 sm:py-6'
                   }`}
                 >
                   <div
@@ -342,20 +342,20 @@ export default function Greeting() {
                   <div>
                     <h3
                       className={`font-display font-bold tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] ${
-                        isIndian ? 'text-3xl md:text-4xl' : 'text-4xl md:text-5xl'
+                        isIndian ? 'text-xl sm:text-3xl md:text-4xl' : 'text-2xl sm:text-4xl md:text-5xl'
                       }`}
                       style={{ color: theme.text }}
                     >
                       Happy New Year, {recipient.trim() || 'Friend'}
                     </h3>
                     <p
-                      className="mt-2 font-serif-editorial text-xl italic opacity-95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+                      className="mt-1 font-serif-editorial text-sm italic opacity-95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:mt-2 sm:text-xl"
                       style={{ color: theme.accent }}
                     >
                       {cardCopy.blessing}
                     </p>
                     <p
-                      className={`mx-auto mt-4 font-light leading-relaxed text-[#FFF8E7]/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)] ${
+                      className={`mx-auto mt-2 hidden font-light leading-relaxed text-[#FFF8E7]/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)] sm:mt-4 sm:block ${
                         isIndian ? 'max-w-md text-sm md:text-[15px]' : 'max-w-lg text-base'
                       }`}
                     >

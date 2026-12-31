@@ -32,8 +32,8 @@ export default function PlanetDossier({
       initial={{ opacity: 0, x: 64, scale: 0.97 }}
       animate={{ opacity: 1, x: 0, scale: 1 }}
       exit={{ opacity: 0, x: 64, scale: 0.97 }}
-      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      className="glass-panel fixed bottom-24 right-7 top-24 z-30 flex w-[430px] flex-col overflow-hidden rounded-3xl"
+      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+      className="glass-panel fixed inset-x-3 bottom-20 z-30 flex max-h-[56vh] flex-col overflow-hidden rounded-3xl md:inset-x-auto md:bottom-24 md:right-7 md:top-24 md:max-h-none md:w-[430px]"
       style={{
         borderColor: `${planet.accent}44`,
         boxShadow: `0 28px 90px rgba(0,0,0,0.75), 0 0 60px ${planet.accent}1a`,

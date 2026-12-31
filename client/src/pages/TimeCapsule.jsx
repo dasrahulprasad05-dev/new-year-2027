@@ -102,7 +102,7 @@ export default function TimeCapsule() {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-8">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -157,7 +157,7 @@ export default function TimeCapsule() {
             >
               {/* Vault Visual Emblem */}
               <div className="flex flex-col items-center justify-center lg:col-span-5">
-                <div className="relative flex h-[340px] w-[340px] items-center justify-center">
+                <div className="relative flex h-[250px] w-[250px] items-center justify-center sm:h-[340px] sm:w-[340px]">
                   {/* Rotating concentric sacred rings */}
                   <motion.div
                     animate={{ rotate: 360 }}

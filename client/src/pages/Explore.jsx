@@ -33,16 +33,16 @@ export default function Explore() {
       </div>
 
       {/* Top-left atmospheric HUD title & progress */}
-      <div className="pointer-events-none fixed left-7 top-24 z-20 max-w-sm">
+      <div className="pointer-events-none fixed left-4 top-20 z-20 max-w-[88vw] sm:left-7 sm:top-24 sm:max-w-sm">
         {!selectedPlanet && (
           <>
-            <span className="font-hud text-[10px] tracking-[0.3em] text-[#22D3EE]">
+            <span className="font-hud text-[9px] tracking-[0.26em] text-[#22D3EE] sm:text-[10px] sm:tracking-[0.3em]">
               SECTOR 02 · SOL 2027 SYSTEM
             </span>
-            <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-white">
+            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Explore Your Universe
             </h1>
-            <p className="mt-1.5 text-sm text-[#94A3B8]">
+            <p className="mt-1 hidden text-sm text-[#94A3B8] sm:block">
               Drag to orbit · Scroll to zoom · Click any planet to unlock its possibilities.
             </p>
           </>
@@ -105,12 +105,12 @@ export default function Explore() {
         )}
       </AnimatePresence>
 
-      {/* Bottom orbital planet selector dock */}
+      {/* Bottom orbital planet selector dock (horizontally scrollable on mobile) */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.2 }}
-        className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full p-2 glass-pill"
+        transition={{ duration: 0.6, delay: 0.15 }}
+        className="glass-pill no-scrollbar fixed bottom-4 left-1/2 z-30 flex max-w-[94vw] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full p-1.5 sm:bottom-6 sm:gap-1.5 sm:p-2"
       >
         {selectedPlanet && (
           <button

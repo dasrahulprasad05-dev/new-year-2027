@@ -119,7 +119,7 @@ function Revealed2027Stage({
       </span>
 
       {/* Monumental GSAP 2026 -> 2027 Odometer */}
-      <div className="relative mt-3 flex items-center justify-center font-display text-[7rem] font-bold leading-none tracking-[-0.04em] md:text-[12.5rem]">
+      <div className="relative mt-3 flex items-center justify-center font-display text-[4.8rem] font-bold leading-none tracking-[-0.04em] sm:text-[7.5rem] md:text-[12.5rem]">
         {/* Radial flash behind digit slot */}
         <div
           ref={flashRef}
@@ -221,8 +221,14 @@ export default function Celebration() {
 
   const spawnBurst = useCallback((x, y, style = 'sphere') => {
     const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
-    const count =
-      style === 'willow' ? 115 : style === 'double-ring' ? 96 : style === 'crackler' ? 120 : 108;
+    const isMobile = window.innerWidth < 768;
+    const count = isMobile
+      ? style === 'willow' ? 60 : style === 'double-ring' ? 56 : 64
+      : style === 'willow' ? 105 : style === 'double-ring' ? 92 : 102;
+    const maxParticles = isMobile ? 520 : 1250;
+    if (particlesRef.current.length > maxParticles) {
+      particlesRef.current.splice(0, particlesRef.current.length - maxParticles);
+    }
 
     for (let i = 0; i < count; i++) {
       let angle;
@@ -516,7 +522,7 @@ export default function Celebration() {
               </h1>
 
               {/* Monumental Glass Countdown Units */}
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-4 md:gap-6">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:flex sm:flex-wrap sm:justify-center sm:gap-5 md:gap-6">
                 {[
                   { label: 'DAYS', value: pad2(countdown.days) },
                   { label: 'HOURS', value: pad2(countdown.hours) },
@@ -525,7 +531,7 @@ export default function Celebration() {
                 ].map((unit) => (
                   <div
                     key={unit.label}
-                    className="glass-panel flex h-32 w-32 flex-col items-center justify-center rounded-3xl md:h-40 md:w-40"
+                    className="glass-panel flex h-28 w-28 flex-col items-center justify-center rounded-2xl sm:h-32 sm:w-32 sm:rounded-3xl md:h-40 md:w-40"
                     style={
                       unit.accent
                         ? { borderColor: 'rgba(34,211,238,0.55)', boxShadow: '0 0 50px rgba(34,211,238,0.22)' }
@@ -533,13 +539,13 @@ export default function Celebration() {
                     }
                   >
                     <span
-                      className={`font-hud text-5xl font-bold tabular-nums md:text-6xl ${
+                      className={`font-hud text-4xl font-bold tabular-nums sm:text-5xl md:text-6xl ${
                         unit.accent ? 'text-[#22D3EE]' : 'text-white'
                       }`}
                     >
                       {unit.value}
                     </span>
-                    <span className="mt-2 font-hud text-[10px] tracking-[0.28em] text-[#94A3B8]">
+                    <span className="mt-1.5 font-hud text-[9px] tracking-[0.24em] text-[#94A3B8] sm:mt-2 sm:text-[10px] sm:tracking-[0.28em]">
                       {unit.label}
                     </span>
                   </div>

@@ -102,7 +102,7 @@ export default function Wish() {
       />
 
       {/* Content Grid */}
-      <div className="relative z-20 mx-auto max-w-7xl px-8 pb-20 pt-28">
+      <div className="relative z-20 mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-8 sm:pt-28">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="font-hud text-[10px] tracking-[0.32em] text-[#F5C76B]">

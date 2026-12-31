@@ -223,3 +223,25 @@
 .animate-float-gentle {
   animation: floatGentle 5.5s ease-in-out infinite;
 }
+
+@keyframes floatCard {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(0.45deg);
+  }
+}
+.animate-float-card {
+  animation: floatCard 5.2s ease-in-out infinite;
+}
+
+/* Hide scrollbars on horizontal mobile docks */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

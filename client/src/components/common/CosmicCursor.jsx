@@ -4,6 +4,8 @@ export default function CosmicCursor() {
   const haloRef = useRef(null);
 
   useEffect(() => {
+    // Skip cursor halo on touch devices to save battery & frame budget
+    if (window.matchMedia('(pointer: coarse)').matches) return;
     const el = haloRef.current;
     if (!el) return;
     let x = window.innerWidth / 2;

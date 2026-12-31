@@ -93,7 +93,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.0, delay: 0.4 }}
-            className="mt-2 font-display text-7xl font-bold leading-[0.95] tracking-[-0.03em] md:text-[7.2rem]"
+            className="mt-2 font-display text-5xl font-bold leading-[0.95] tracking-[-0.03em] sm:text-7xl md:text-[7.2rem]"
           >
             <span className="text-gradient-stellar drop-shadow-[0_0_45px_rgba(139,92,246,0.38)]">
               GALAXY 2027
@@ -104,7 +104,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.56 }}
-            className="mt-5 max-w-xl text-base font-light tracking-wide text-[#CBD5E1]/90 md:text-lg"
+            className="mt-4 max-w-xl px-2 text-sm font-light tracking-wide text-[#CBD5E1]/90 sm:mt-5 sm:text-base md:text-lg"
           >
             Explore the universe. Discover your possibilities. Begin again.
           </motion.p>
@@ -114,12 +114,12 @@ export default function Home() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.72 }}
-            className="pointer-events-auto mt-9 flex items-center gap-4"
+            className="pointer-events-auto mt-7 flex flex-col items-center gap-3 sm:mt-9 sm:flex-row sm:gap-4"
           >
             <button
               type="button"
               onClick={handleEnter}
-              className="btn-cosmic group flex cursor-pointer items-center gap-3 rounded-full px-9 py-4 font-hud text-xs font-semibold tracking-[0.26em] text-white"
+              className="btn-cosmic group flex cursor-pointer items-center gap-3 rounded-full px-7 py-3.5 font-hud text-[11px] font-semibold tracking-[0.22em] text-white sm:px-9 sm:py-4 sm:text-xs sm:tracking-[0.26em]"
             >
               <span>ENTER THE GALAXY</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
@@ -128,7 +128,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => navigate('/celebration')}
-              className="btn-ghost-glass flex cursor-pointer items-center gap-2 rounded-full px-6 py-4 font-hud text-[11px] tracking-[0.22em] text-[#F5C76B]"
+              className="btn-ghost-glass flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 font-hud text-[10px] tracking-[0.22em] text-[#F5C76B] sm:py-4 sm:text-[11px]"
             >
               <span>2027 REVEAL</span>
             </button>

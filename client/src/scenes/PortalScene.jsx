@@ -117,7 +117,7 @@ function EventHorizonPortal({ warping }) {
 export default function PortalScene({ warping = false }) {
   return (
     <Canvas
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       camera={{ position: [0, 0.2, 12.6], fov: 50, near: 0.5, far: 260 }}
       gl={{
         antialias: true,

@@ -120,7 +120,7 @@ export default function UniverseScene({
 
   return (
     <Canvas
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       camera={{ position: [0, 22, 52], fov: 50, near: 0.6, far: 420 }}
       gl={{
         antialias: true,
@@ -137,7 +137,11 @@ export default function UniverseScene({
       <hemisphereLight args={['#8B5CF6', '#0B0D24', 0.45]} />
 
       <NebulaBackdrop />
-      <StarField starCount={4600} spiralCount={6200} rotationSpeed={0.012} />
+      <StarField
+        starCount={typeof window !== 'undefined' && window.innerWidth < 768 ? 2200 : 3800}
+        spiralCount={typeof window !== 'undefined' && window.innerWidth < 768 ? 2600 : 5200}
+        rotationSpeed={0.012}
+      />
 
       <PlanetSystem
         selectedId={selectedPlanet?.id || null}

@@ -103,7 +103,7 @@ export default function About() {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           {/* Left: Creator Intro */}
           <div className="lg:col-span-5">
