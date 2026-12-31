@@ -20,12 +20,19 @@ import {
 
 const app = express();
 
+// Trust Render's reverse proxy so express-rate-limit reads real client IPs
+app.set('trust proxy', 1);
+
+const allowedOrigins = process.env.CLIENT_ORIGIN
+  ? [
+      ...process.env.CLIENT_ORIGIN.split(',').map((u) => u.trim().replace(/\/+$/, '')),
+      'http://localhost:5173',
+      'http://localhost:4173',
+    ].filter(Boolean)
+  : true;
+
 app.use(helmet({ crossOriginResourcePolicy: false }));
-app.use(
-  cors({
-    origin: process.env.CLIENT_ORIGIN ? [process.env.CLIENT_ORIGIN, 'http://localhost:5173', 'http://localhost:4173'] : true,
-  })
-);
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '64kb' }));
 
 const writeLimiter = rateLimit({
