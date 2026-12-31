@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Wish {
+  id          String   @id @default(uuid())
+  author      String
+  message     String
+  planet      String   @default("jupiter")
+  color       String   @default("#F5C76B")
+  isPublic    Boolean  @default(true)
+  starCoords  Json
+  likes       Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model TimeCapsule {
+  id             String   @id @default(uuid())
+  title          String
+  senderName     String
+  mood           String   @default("hopeful")
+  unlockAt       DateTime
+  encryptedBody  String
+  iv             String
+  authTag        String
+  accessKeyHash  String   @unique
+  hint           String?
+  createdAt      DateTime @default(now())
+}
+
+model PlanetGoal {
+  id        String   @id @default(uuid())
+  planetId  String
+  goal      String
+  visitorId String
+  createdAt DateTime @default(now())
+
+  @@index([visitorId, planetId])
+}
+
+model GreetingRecord {
+  id        String   @id @default(uuid())
+  sender    String
+  recipient String
+  theme     String
+  message   String
+  createdAt DateTime @default(now())
+}
